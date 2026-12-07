@@ -7,7 +7,10 @@ jest.mock("../../hooks/useLanguage");
 
 describe("LanguageSwitcher", () => {
     it("shows 'EN' (the next language in the cycle) when currently Czech", () => {
-        (useLanguage as jest.Mock).mockReturnValue({ language: "cs", setLanguage: jest.fn() });
+        (useLanguage as jest.Mock).mockReturnValue({
+            language: "cs",
+            setLanguage: jest.fn(),
+        });
 
         const { getByText } = render(<LanguageSwitcher />);
 
@@ -15,7 +18,10 @@ describe("LanguageSwitcher", () => {
     });
 
     it("shows 'UA' when currently English", () => {
-        (useLanguage as jest.Mock).mockReturnValue({ language: "en", setLanguage: jest.fn() });
+        (useLanguage as jest.Mock).mockReturnValue({
+            language: "en",
+            setLanguage: jest.fn(),
+        });
 
         const { getByText } = render(<LanguageSwitcher />);
 
@@ -23,7 +29,10 @@ describe("LanguageSwitcher", () => {
     });
 
     it("shows 'CS' when currently Ukrainian — the cycle wraps back around", () => {
-        (useLanguage as jest.Mock).mockReturnValue({ language: "uk", setLanguage: jest.fn() });
+        (useLanguage as jest.Mock).mockReturnValue({
+            language: "uk",
+            setLanguage: jest.fn(),
+        });
 
         const { getByText } = render(<LanguageSwitcher />);
 
@@ -32,7 +41,10 @@ describe("LanguageSwitcher", () => {
 
     it("tapping it switches to the next language in the cycle", () => {
         const setLanguage = jest.fn();
-        (useLanguage as jest.Mock).mockReturnValue({ language: "cs", setLanguage });
+        (useLanguage as jest.Mock).mockReturnValue({
+            language: "cs",
+            setLanguage,
+        });
 
         const { getByText } = render(<LanguageSwitcher />);
         fireEvent.press(getByText("EN"));
@@ -42,7 +54,10 @@ describe("LanguageSwitcher", () => {
 
     it("tapping while on English switches to Ukrainian", () => {
         const setLanguage = jest.fn();
-        (useLanguage as jest.Mock).mockReturnValue({ language: "en", setLanguage });
+        (useLanguage as jest.Mock).mockReturnValue({
+            language: "en",
+            setLanguage,
+        });
 
         const { getByText } = render(<LanguageSwitcher />);
         fireEvent.press(getByText("UA"));

@@ -26,7 +26,9 @@ export function useOpenOrderByCode() {
     const router = useRouter();
     const [pickerVisible, setPickerVisible] = useState(false);
     const [pickerOptions, setPickerOptions] = useState<PbomTypeOption[]>([]);
-    const [pickerTarget, setPickerTarget] = useState<OrderCodeResult | null>(null);
+    const [pickerTarget, setPickerTarget] = useState<OrderCodeResult | null>(
+        null,
+    );
     const [snackbar, setSnackbar] = useState({ visible: false, message: "" });
 
     const importPbom = useMutation({
@@ -61,7 +63,10 @@ export function useOpenOrderByCode() {
         onError: (error: any) => {
             setPickerVisible(false);
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("search.errorPrefix", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("search.errorPrefix", { msg }),
+            });
         },
     });
 
@@ -83,7 +88,10 @@ export function useOpenOrderByCode() {
                 return;
             }
             if (types.length === 1) {
-                importPbom.mutate({ item, documentType: types[0].document_type });
+                importPbom.mutate({
+                    item,
+                    documentType: types[0].document_type,
+                });
                 return;
             }
             setPickerOptions(types);
@@ -105,7 +113,8 @@ export function useOpenOrderByCode() {
             disabled: importPbom.isPending,
             onDismiss: () => setPickerVisible(false),
             onSelect: (documentType: number) => {
-                if (pickerTarget) importPbom.mutate({ item: pickerTarget, documentType });
+                if (pickerTarget)
+                    importPbom.mutate({ item: pickerTarget, documentType });
             },
         },
         snackbar: {

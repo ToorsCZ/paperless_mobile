@@ -47,7 +47,10 @@ let snapshot = { isReachable: true, retrying: false };
 
 function notify() {
     const next = { isReachable: isReachable(), retrying };
-    if (next.isReachable === snapshot.isReachable && next.retrying === snapshot.retrying) {
+    if (
+        next.isReachable === snapshot.isReachable &&
+        next.retrying === snapshot.retrying
+    ) {
         return;
     }
     snapshot = next;
@@ -117,7 +120,10 @@ export async function retryNow(): Promise<boolean> {
     notify();
     try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), HEALTH_CHECK_TIMEOUT_MS);
+        const timeout = setTimeout(
+            () => controller.abort(),
+            HEALTH_CHECK_TIMEOUT_MS,
+        );
         await fetch(`${BASE_URL}/health`, { signal: controller.signal });
         clearTimeout(timeout);
         reportRestSuccess();

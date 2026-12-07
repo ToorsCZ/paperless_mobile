@@ -1,5 +1,10 @@
 import React, { useState } from "react";
-import { TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from "react-native";
+import {
+    TouchableOpacity,
+    StyleSheet,
+    StyleProp,
+    ViewStyle,
+} from "react-native";
 import { Menu, Text } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import { t } from "../i18n";
@@ -18,7 +23,12 @@ interface EmployeePickerProps {
  * different pieces of state, so it owns its own open/closed state
  * internally rather than making every caller wire up a visible flag.
  */
-export default function EmployeePicker({ employees, selected, onSelect, style }: EmployeePickerProps) {
+export default function EmployeePicker({
+    employees,
+    selected,
+    onSelect,
+    style,
+}: EmployeePickerProps) {
     const [visible, setVisible] = useState(false);
 
     return (
@@ -26,13 +36,23 @@ export default function EmployeePicker({ employees, selected, onSelect, style }:
             visible={visible}
             onDismiss={() => setVisible(false)}
             anchor={
-                <TouchableOpacity style={[styles.dropdown, style]} onPress={() => setVisible(true)}>
-                    <Text style={selected ? styles.dropdownText : styles.dropdownPlaceholder}>
+                <TouchableOpacity
+                    style={[styles.dropdown, style]}
+                    onPress={() => setVisible(true)}
+                >
+                    <Text
+                        style={
+                            selected
+                                ? styles.dropdownText
+                                : styles.dropdownPlaceholder
+                        }
+                    >
                         {selected ?? t("kiosk.selectEmployee")}
                     </Text>
                     <Ionicons name="chevron-down" size={18} color="#909090" />
                 </TouchableOpacity>
-            }>
+            }
+        >
             {(employees ?? []).map((emp) => (
                 <Menu.Item
                     key={emp.id}
@@ -43,7 +63,9 @@ export default function EmployeePicker({ employees, selected, onSelect, style }:
                     }}
                 />
             ))}
-            {(employees ?? []).length === 0 && <Menu.Item title={t("kiosk.noEmployees")} disabled />}
+            {(employees ?? []).length === 0 && (
+                <Menu.Item title={t("kiosk.noEmployees")} disabled />
+            )}
         </Menu>
     );
 }

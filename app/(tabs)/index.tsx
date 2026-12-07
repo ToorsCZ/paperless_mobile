@@ -1,5 +1,17 @@
-import React, { useState, useCallback, useLayoutEffect, useMemo, useEffect } from "react";
-import { FlatList, View, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import React, {
+    useState,
+    useCallback,
+    useLayoutEffect,
+    useMemo,
+    useEffect,
+} from "react";
+import {
+    FlatList,
+    View,
+    StyleSheet,
+    TouchableOpacity,
+    ActivityIndicator,
+} from "react-native";
 import { Card, Text, Chip, Divider, Snackbar } from "react-native-paper";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useFocusEffect, useRouter, useNavigation } from "expo-router";
@@ -44,9 +56,17 @@ export default function WorkstationsScreen() {
     useEffect(() => {
         const onOrderUpdate = () => refetch();
         // PTL started an order that's locked in MasterPlan.
-        const onLocked = (e: { workplace: string; projectNumber: string; position: string }) =>
+        const onLocked = (e: {
+            workplace: string;
+            projectNumber: string;
+            position: string;
+        }) =>
             setLockWarning(
-                t("workstations.lockedStarted", { workplace: e.workplace, project: e.projectNumber, position: e.position }),
+                t("workstations.lockedStarted", {
+                    workplace: e.workplace,
+                    project: e.projectNumber,
+                    position: e.position,
+                }),
             );
         socket.on("workstation-order-update", onOrderUpdate);
         socket.on("workstations-updated", onOrderUpdate);
@@ -59,7 +79,9 @@ export default function WorkstationsScreen() {
     }, [refetch]);
 
     const importPbom = useMutation({
-        mutationFn: async (order: NonNullable<Workstation["current_order_data"]>) => {
+        mutationFn: async (
+            order: NonNullable<Workstation["current_order_data"]>,
+        ) => {
             const response = await apiClient.post("/workstations/import-pbom", {
                 projectNumber: order.projectNumber || order.salesOrder,
                 position: order.position,
@@ -86,19 +108,40 @@ export default function WorkstationsScreen() {
         },
     });
 
-    const sorted = useMemo(() => workstations?.slice().sort((a, b) => a.name.localeCompare(b.name)), [workstations]);
+    const sorted = useMemo(
+        () =>
+            workstations?.slice().sort((a, b) => a.name.localeCompare(b.name)),
+        [workstations],
+    );
 
     useLayoutEffect(() => {
         navigation.setOptions({
             headerRight: () => (
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <TouchableOpacity onPress={() => router.push("/kiosk")} style={{ marginRight: 16 }}>
-                        <Ionicons name="tablet-landscape-outline" size={22} color="#ff5100" />
+                    <TouchableOpacity
+                        onPress={() => router.push("/kiosk")}
+                        style={{ marginRight: 16 }}
+                    >
+                        <Ionicons
+                            name="tablet-landscape-outline"
+                            size={22}
+                            color="#ff5100"
+                        />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => refetch()} disabled={isRefetching} style={{ marginRight: 16 }}>
-                        {isRefetching ?
+                    <TouchableOpacity
+                        onPress={() => refetch()}
+                        disabled={isRefetching}
+                        style={{ marginRight: 16 }}
+                    >
+                        {isRefetching ? (
                             <ActivityIndicator size="small" color="#ff5100" />
-                        :   <Ionicons name="refresh" size={22} color="#ff5100" />}
+                        ) : (
+                            <Ionicons
+                                name="refresh"
+                                size={22}
+                                color="#ff5100"
+                            />
+                        )}
                     </TouchableOpacity>
                     <LanguageSwitcher />
                 </View>
@@ -121,8 +164,11 @@ export default function WorkstationsScreen() {
                 <TouchableOpacity
                     style={[styles.pillBtn, styles.pillBtnPrimary]}
                     activeOpacity={0.8}
-                    onPress={() => refetch()}>
-                    <Text style={styles.pillBtnText}>{t("workstations.retry")}</Text>
+                    onPress={() => refetch()}
+                >
+                    <Text style={styles.pillBtnText}>
+                        {t("workstations.retry")}
+                    </Text>
                 </TouchableOpacity>
             </View>
         );
@@ -130,7 +176,7 @@ export default function WorkstationsScreen() {
 
     return (
         <View style={styles.container}>
-            {sorted && sorted.length > 0 ?
+            {sorted && sorted.length > 0 ? (
                 <FlatList
                     data={sorted}
                     keyExtractor={(item) => item.id.toString()}
@@ -145,14 +191,18 @@ export default function WorkstationsScreen() {
                                 }
                             }}
                             disabled={importPbom.isPending}
-                            activeOpacity={0.7}>
+                            activeOpacity={0.7}
+                        >
                             <Card
                                 style={[
                                     styles.card,
-                                    item.current_order_id && { borderColor: "#ff5100" },
+                                    item.current_order_id && {
+                                        borderColor: "#ff5100",
+                                    },
                                     item.locked && styles.cardLocked,
                                 ]}
-                                mode="outlined">
+                                mode="outlined"
+                            >
                                 <Card.Title
                                     title={item.name}
                                     titleStyle={styles.cardTitle}
@@ -161,117 +211,224 @@ export default function WorkstationsScreen() {
                                             mode="flat"
                                             compact
                                             style={{
-                                                backgroundColor: item.current_order_id ? "#ff5100" : "#e0e0e0",
+                                                backgroundColor:
+                                                    item.current_order_id
+                                                        ? "#ff5100"
+                                                        : "#e0e0e0",
                                                 marginRight: 12,
                                             }}
                                             textStyle={{
-                                                color: item.current_order_id ? "#fff" : "#666",
+                                                color: item.current_order_id
+                                                    ? "#fff"
+                                                    : "#666",
                                                 fontSize: 12,
-                                            }}>
-                                            {item.current_order_id ? t("workstations.busy") : t("workstations.free")}
+                                            }}
+                                        >
+                                            {item.current_order_id
+                                                ? t("workstations.busy")
+                                                : t("workstations.free")}
                                         </Chip>
                                     )}
                                 />
-                                {item.current_order_data ?
+                                {item.current_order_data ? (
                                     <Card.Content>
                                         <Divider style={{ marginBottom: 12 }} />
                                         {item.locked && (
                                             <View style={styles.lockedBanner}>
-                                                <Ionicons name="lock-closed" size={16} color="#c62828" />
-                                                <Text variant="bodyMedium" style={styles.lockedBannerText}>
+                                                <Ionicons
+                                                    name="lock-closed"
+                                                    size={16}
+                                                    color="#c62828"
+                                                />
+                                                <Text
+                                                    variant="bodyMedium"
+                                                    style={
+                                                        styles.lockedBannerText
+                                                    }
+                                                >
                                                     {t("workstations.locked")}
                                                 </Text>
                                             </View>
                                         )}
-                                        <Text variant="titleMedium">{item.current_order_data.productDesc}</Text>
-                                        {item.current_order_data.type ?
+                                        <Text variant="titleMedium">
+                                            {
+                                                item.current_order_data
+                                                    .productDesc
+                                            }
+                                        </Text>
+                                        {item.current_order_data.type ? (
                                             <View style={styles.detailRow}>
-                                                <Text variant="bodySmall" style={styles.label}>
-                                                    {t("workstations.label.type")}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.label}
+                                                >
+                                                    {t(
+                                                        "workstations.label.type",
+                                                    )}
                                                 </Text>
-                                                <Text variant="bodySmall" style={styles.value} numberOfLines={1}>
-                                                    {t(`workstations.type.${item.current_order_data.type}`, {
-                                                        defaultValue: item.current_order_data.type,
-                                                    })}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.value}
+                                                    numberOfLines={1}
+                                                >
+                                                    {t(
+                                                        `workstations.type.${item.current_order_data.type}`,
+                                                        {
+                                                            defaultValue:
+                                                                item
+                                                                    .current_order_data
+                                                                    .type,
+                                                        },
+                                                    )}
                                                 </Text>
                                             </View>
-                                        :   null}
-                                        {item.current_order_data.salesOrder ?
+                                        ) : null}
+                                        {item.current_order_data.salesOrder ? (
                                             <View style={styles.detailRow}>
-                                                <Text variant="bodySmall" style={styles.label}>
-                                                    {t("workstations.label.salesOrder")}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.label}
+                                                >
+                                                    {t(
+                                                        "workstations.label.salesOrder",
+                                                    )}
                                                 </Text>
-                                                <Text variant="bodySmall" style={styles.value} numberOfLines={1}>
-                                                    {item.current_order_data.salesOrder}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.value}
+                                                    numberOfLines={1}
+                                                >
+                                                    {
+                                                        item.current_order_data
+                                                            .salesOrder
+                                                    }
                                                 </Text>
                                             </View>
-                                        :   null}
-                                        {item.current_order_data.projectNumber ?
+                                        ) : null}
+                                        {item.current_order_data
+                                            .projectNumber ? (
                                             <View style={styles.detailRow}>
-                                                <Text variant="bodySmall" style={styles.label}>
-                                                    {t("workstations.label.project")}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.label}
+                                                >
+                                                    {t(
+                                                        "workstations.label.project",
+                                                    )}
                                                 </Text>
-                                                <Text variant="bodySmall" style={styles.value} numberOfLines={1}>
-                                                    {item.current_order_data.projectNumber}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.value}
+                                                    numberOfLines={1}
+                                                >
+                                                    {
+                                                        item.current_order_data
+                                                            .projectNumber
+                                                    }
                                                 </Text>
                                             </View>
-                                        :   null}
-                                        {item.current_order_data.position ?
+                                        ) : null}
+                                        {item.current_order_data.position ? (
                                             <View style={styles.detailRow}>
-                                                <Text variant="bodySmall" style={styles.label}>
-                                                    {t("workstations.label.position")}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.label}
+                                                >
+                                                    {t(
+                                                        "workstations.label.position",
+                                                    )}
                                                 </Text>
-                                                <Text variant="bodySmall" style={styles.value}>
-                                                    {item.current_order_data.position}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.value}
+                                                >
+                                                    {
+                                                        item.current_order_data
+                                                            .position
+                                                    }
                                                 </Text>
                                             </View>
-                                        :   null}
-                                        {item.current_order_data.customerDesc ?
+                                        ) : null}
+                                        {item.current_order_data
+                                            .customerDesc ? (
                                             <View style={styles.detailRow}>
-                                                <Text variant="bodySmall" style={styles.label}>
-                                                    {t("workstations.label.customer")}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.label}
+                                                >
+                                                    {t(
+                                                        "workstations.label.customer",
+                                                    )}
                                                 </Text>
-                                                <Text variant="bodySmall" style={styles.value} numberOfLines={1}>
-                                                    {item.current_order_data.customerDesc}
+                                                <Text
+                                                    variant="bodySmall"
+                                                    style={styles.value}
+                                                    numberOfLines={1}
+                                                >
+                                                    {
+                                                        item.current_order_data
+                                                            .customerDesc
+                                                    }
                                                 </Text>
                                             </View>
-                                        :   null}
+                                        ) : null}
                                         <View style={styles.detailRow}>
-                                            <Text variant="bodySmall" style={styles.label}>
+                                            <Text
+                                                variant="bodySmall"
+                                                style={styles.label}
+                                            >
                                                 {t("workstations.label.cycle")}
                                             </Text>
-                                            <Text variant="bodySmall" style={styles.value}>
+                                            <Text
+                                                variant="bodySmall"
+                                                style={styles.value}
+                                            >
                                                 {t("workstations.cycleValue", {
-                                                    current: item.cycle_index ?? 1,
-                                                    total: item.total_cycles ?? 1,
+                                                    current:
+                                                        item.cycle_index ?? 1,
+                                                    total:
+                                                        item.total_cycles ?? 1,
                                                 })}
                                             </Text>
                                         </View>
                                     </Card.Content>
-                                :   <Card.Content>
-                                        <Text variant="bodyMedium" style={{ color: "#999" }}>
+                                ) : (
+                                    <Card.Content>
+                                        <Text
+                                            variant="bodyMedium"
+                                            style={{ color: "#999" }}
+                                        >
                                             {t("workstations.noOrder")}
                                         </Text>
                                     </Card.Content>
-                                }
+                                )}
                             </Card>
                         </TouchableOpacity>
                     )}
                 />
-            :   <View style={styles.center}>
+            ) : (
+                <View style={styles.center}>
                     <Text variant="bodyLarge">{t("workstations.empty")}</Text>
                     <TouchableOpacity
                         style={[styles.pillBtn, styles.pillBtnPrimary]}
                         activeOpacity={0.8}
                         onPress={() => refetch()}
-                        disabled={isRefetching}>
-                        {isRefetching ?
+                        disabled={isRefetching}
+                    >
+                        {isRefetching ? (
                             <ActivityIndicator size="small" color="#fff" />
-                        :   <Text style={styles.pillBtnText}>{t("workstations.refresh")}</Text>}
+                        ) : (
+                            <Text style={styles.pillBtnText}>
+                                {t("workstations.refresh")}
+                            </Text>
+                        )}
                     </TouchableOpacity>
                 </View>
-            }
-            <Snackbar visible={snackbar.visible} onDismiss={() => setSnackbar({ ...snackbar, visible: false })}>
+            )}
+            <Snackbar
+                visible={snackbar.visible}
+                onDismiss={() => setSnackbar({ ...snackbar, visible: false })}
+            >
                 {snackbar.message}
             </Snackbar>
             <Snackbar
@@ -279,7 +436,12 @@ export default function WorkstationsScreen() {
                 onDismiss={() => setLockWarning(null)}
                 duration={30000}
                 style={styles.lockWarning}
-                action={{ label: "OK", textColor: "#fff", onPress: () => setLockWarning(null) }}>
+                action={{
+                    label: "OK",
+                    textColor: "#fff",
+                    onPress: () => setLockWarning(null),
+                }}
+            >
                 {lockWarning}
             </Snackbar>
         </View>

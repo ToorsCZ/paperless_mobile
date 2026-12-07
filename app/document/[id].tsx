@@ -1,7 +1,21 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import { View, StyleSheet, ActivityIndicator, Platform, TouchableOpacity, ScrollView } from "react-native";
+import {
+    View,
+    StyleSheet,
+    ActivityIndicator,
+    Platform,
+    TouchableOpacity,
+    ScrollView,
+} from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Appbar, Snackbar, Portal, Modal, Text, TextInput } from "react-native-paper";
+import {
+    Appbar,
+    Snackbar,
+    Portal,
+    Modal,
+    Text,
+    TextInput,
+} from "react-native-paper";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import { Asset } from "expo-asset";
@@ -22,8 +36,14 @@ import AdminPinModal from "../../src/components/AdminPinModal";
 import ManualCompletionModal from "../../src/components/ManualCompletionModal";
 import { useEmployees } from "../../src/hooks/useEmployees";
 import EmployeePicker from "../../src/components/EmployeePicker";
-import PrepLabelModal, { usePrepLabelStatus } from "../../src/components/PrepLabelModal";
-import { saveEditedPdfWithRetry, PendingSave } from "../../src/utils/saveEditedPdf";
+import PrepLabelModal, {
+    usePrepLabelStatus,
+} from "../../src/components/PrepLabelModal";
+import {
+    saveEditedPdfWithRetry,
+    PendingSave,
+} from "../../src/utils/saveEditedPdf";
+import { arrayBufferToBase64, scriptString } from "../../src/utils/base64";
 
 interface DocumentMeta {
     project_number: string | null;
@@ -86,7 +106,10 @@ export default function DocumentViewerScreen() {
         } catch (err: any) {
             setSnackbar({
                 visible: true,
-                message: err?.response?.data?.error || err?.message || t("document.editorError"),
+                message:
+                    err?.response?.data?.error ||
+                    err?.message ||
+                    t("document.editorError"),
             });
         }
     }, [pendingSave]);
@@ -122,7 +145,8 @@ export default function DocumentViewerScreen() {
         !!docMeta,
     );
     const canPrintLabel =
-        (fromPrepQueue === "1" || !!prepLabelStatus?.printed) && !!(docMeta?.project_number && docMeta?.position);
+        (fromPrepQueue === "1" || !!prepLabelStatus?.printed) &&
+        !!(docMeta?.project_number && docMeta?.position);
 
     // ── "Check" (QC) action ──
     // Only offered once the order has actually reached one of the kiosk
@@ -131,7 +155,11 @@ export default function DocumentViewerScreen() {
     // showing "unchecked" or a Check button would be misleading rather
     // than useful. docMeta.status is null until the kiosk records a
     // completion for this project/position (see completionService.ts).
-    const canCheck = !!(docMeta?.project_number && docMeta?.position && docMeta?.status);
+    const canCheck = !!(
+        docMeta?.project_number &&
+        docMeta?.position &&
+        docMeta?.status
+    );
 
     // ── Quality-control sign-off ──
     // Its own action, on every finished order (any completion status —
@@ -162,7 +190,9 @@ export default function DocumentViewerScreen() {
 
     const queryClient = useQueryClient();
     const [finishModalVisible, setFinishModalVisible] = useState(false);
-    const [finishSelectedEmployee, setFinishSelectedEmployee] = useState<string | null>(null);
+    const [finishSelectedEmployee, setFinishSelectedEmployee] = useState<
+        string | null
+    >(null);
     const { data: finishEmployees } = useEmployees(finishModalVisible);
 
     const finishOrder = useMutation({
@@ -185,13 +215,19 @@ export default function DocumentViewerScreen() {
         onSuccess: () => {
             setFinishModalVisible(false);
             setFinishSelectedEmployee(null);
-            setSnackbar({ visible: true, message: t("document.finishSuccess") });
+            setSnackbar({
+                visible: true,
+                message: t("document.finishSuccess"),
+            });
             queryClient.invalidateQueries({ queryKey: ["document-meta", id] });
             queryClient.invalidateQueries({ queryKey: ["documents-overview"] });
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("document.finishError", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("document.finishError", { msg }),
+            });
         },
     });
 
@@ -209,9 +245,14 @@ export default function DocumentViewerScreen() {
     // (unlike prep labels, which are deliberately restricted to the
     // prep-queue flow), so this stays reachable from wherever a document is
     // opened.
-    const [checkSelectedEmployee, setCheckSelectedEmployee] = useState<string | null>(null);
-    const [selectedCycleIndex, setSelectedCycleIndex] = useState<number | null>(null);
-    const [checkStatusChoice, setCheckStatusChoice] = useState<CheckStatus>("ok");
+    const [checkSelectedEmployee, setCheckSelectedEmployee] = useState<
+        string | null
+    >(null);
+    const [selectedCycleIndex, setSelectedCycleIndex] = useState<number | null>(
+        null,
+    );
+    const [checkStatusChoice, setCheckStatusChoice] =
+        useState<CheckStatus>("ok");
     const [checkNote, setCheckNote] = useState("");
     const { data: checkEmployees } = useEmployees(checkModalVisible);
 
@@ -223,19 +264,28 @@ export default function DocumentViewerScreen() {
     const openCheckModal = async () => {
         setCheckModalVisible(true);
         // Fresh data first — someone may have checked a cycle seconds ago.
-        const cycles = (await refetchDocMeta()).data?.cycles ?? docMeta?.cycles ?? [];
-        setCheckedAtOpen(new Set(cycles.filter((c) => c.checked).map((c) => c.cycleIndex)));
+        const cycles =
+            (await refetchDocMeta()).data?.cycles ?? docMeta?.cycles ?? [];
+        setCheckedAtOpen(
+            new Set(cycles.filter((c) => c.checked).map((c) => c.cycleIndex)),
+        );
         // Default to the first still-unchecked cycle so the common case
         // (checking off boxes one by one) needs no extra taps — falls back
         // to cycle 1 if everything's already checked (re-checking is
         // allowed).
         const firstUnchecked = cycles.find((c) => !c.checked);
-        setSelectedCycleIndex(firstUnchecked?.cycleIndex ?? cycles[0]?.cycleIndex ?? 1);
+        setSelectedCycleIndex(
+            firstUnchecked?.cycleIndex ?? cycles[0]?.cycleIndex ?? 1,
+        );
     };
 
-    const selectedCycle = docMeta?.cycles?.find((c) => c.cycleIndex === selectedCycleIndex);
+    const selectedCycle = docMeta?.cycles?.find(
+        (c) => c.cycleIndex === selectedCycleIndex,
+    );
     const checkedMeanwhile =
-        !!selectedCycle?.checked && selectedCycleIndex !== null && !checkedAtOpen.has(selectedCycleIndex);
+        !!selectedCycle?.checked &&
+        selectedCycleIndex !== null &&
+        !checkedAtOpen.has(selectedCycleIndex);
 
     const closeCheckModal = () => {
         setCheckModalVisible(false);
@@ -261,10 +311,17 @@ export default function DocumentViewerScreen() {
             // seconds since the last refresh, don't record it twice — the
             // refreshed dialog now shows who did.
             if (!sawNotice && !checkedAtOpen.has(selectedCycleIndex)) {
-                const fresh = (await refetchDocMeta()).data?.cycles?.find((c) => c.cycleIndex === selectedCycleIndex);
+                const fresh = (await refetchDocMeta()).data?.cycles?.find(
+                    (c) => c.cycleIndex === selectedCycleIndex,
+                );
                 if (fresh?.checked) {
                     throw Object.assign(
-                        new Error(t("document.checkedMeanwhile", { cycle: selectedCycleIndex, name: fresh.employeeName ?? "?" })),
+                        new Error(
+                            t("document.checkedMeanwhile", {
+                                cycle: selectedCycleIndex,
+                                name: fresh.employeeName ?? "?",
+                            }),
+                        ),
                         { meanwhile: true },
                     );
                 }
@@ -291,9 +348,13 @@ export default function DocumentViewerScreen() {
             queryClient.invalidateQueries({ queryKey: ["documents-overview"] });
         },
         onError: (error: any) => {
-            if (error?.meanwhile) return setSnackbar({ visible: true, message: error.message });
+            if (error?.meanwhile)
+                return setSnackbar({ visible: true, message: error.message });
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("document.checkError", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("document.checkError", { msg }),
+            });
         },
     });
 
@@ -324,28 +385,28 @@ export default function DocumentViewerScreen() {
         setLoading(true);
         try {
             // Fetch PDF as base64
-            const res = await apiClient.get(`/workstations/documents/${id}/render`, {
-                responseType: "arraybuffer",
-            });
-            const pdfBytes = new Uint8Array(res.data);
-            let binary = "";
-            const chunk = 8192;
-            for (let i = 0; i < pdfBytes.length; i += chunk) {
-                binary += String.fromCharCode(...pdfBytes.slice(i, i + chunk));
-            }
-            const pdfBase64 = btoa(binary);
+            const res = await apiClient.get(
+                `/workstations/documents/${id}/render`,
+                {
+                    responseType: "arraybuffer",
+                },
+            );
+            const pdfBase64 = arrayBufferToBase64(res.data);
+            // filename comes from the route (a URL on web) — quoted via
+            // scriptString so it can't break out of the inline script.
+            const inline = `window.__INLINE_MODE__=true;window.__INLINE_PDF_DATA__=${scriptString(pdfBase64)};window.__INLINE_FILE_NAME__=${scriptString(filename)};`;
 
+            const asset = Asset.fromModule(
+                require("../../assets/editor/index.html"),
+            );
             if (Platform.OS === "web") {
                 // ── Web: embed editor in-page via blob URL iframe ──
-                const editorRes = await fetch(`/editor/index.html`);
-                let html = await editorRes.text();
+                let html = await (await fetch(asset.uri)).text();
 
                 const patch = `
 <script>
-window.__INLINE_MODE__=true;
-window.__INLINE_PDF_DATA__="${pdfBase64}";
-window.__INLINE_FILE_NAME__="${filename}";
-window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSON.parse(m),"*")}};
+${inline}
+window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSON.parse(m),window.location.origin)}};
 </script>`;
                 html = html.replace("</head>", patch + "</head>");
                 if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
@@ -355,10 +416,9 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                 setMode("edit");
             } else {
                 // ── Native: read asset, patch PDF inline, use source={{ html }} ──
-                const asset = Asset.fromModule(require("../../assets/editor/index.html"));
                 await asset.downloadAsync();
                 let html = await readAsStringAsync(asset.localUri!);
-                const patch = `<script>window.__INLINE_MODE__=true;window.__INLINE_PDF_DATA__="${pdfBase64}";window.__INLINE_FILE_NAME__="${filename}";</script>`;
+                const patch = `<script>${inline}</script>`;
                 html = html.replace("</head>", patch + "</head>");
                 setEditHtml(html);
                 setMode("edit");
@@ -375,7 +435,9 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
     useEffect(() => {
         if (Platform.OS !== "web") return;
         const handler = async (e: MessageEvent) => {
-            if (e.data?.type !== "SAVED") return;
+            // Only our own editor iframe (a blob: URL, so same origin) may save.
+            if (e.origin !== window.location.origin || e.data?.type !== "SAVED")
+                return;
             const pdfBase64 = e.data.pdfBase64;
             if (pdfBase64) {
                 const save: PendingSave = {
@@ -386,12 +448,18 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                 setSnackbar({ visible: true, message: t("document.saving") });
                 try {
                     await saveEditedPdfWithRetry(save);
-                    setSnackbar({ visible: true, message: t("document.saved") });
+                    setSnackbar({
+                        visible: true,
+                        message: t("document.saved"),
+                    });
                 } catch (err: any) {
                     setPendingSave(save);
                     setSnackbar({
                         visible: true,
-                        message: err?.response?.data?.error || err?.message || t("document.editorError"),
+                        message:
+                            err?.response?.data?.error ||
+                            err?.message ||
+                            t("document.editorError"),
                     });
                     return;
                 }
@@ -418,15 +486,24 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                             pdfBase64: msg.pdfBase64,
                             filename: msg.fileName || filename,
                         };
-                        setSnackbar({ visible: true, message: t("document.saving") });
+                        setSnackbar({
+                            visible: true,
+                            message: t("document.saving"),
+                        });
                         try {
                             await saveEditedPdfWithRetry(save);
-                            setSnackbar({ visible: true, message: t("document.saved") });
+                            setSnackbar({
+                                visible: true,
+                                message: t("document.saved"),
+                            });
                         } catch (err: any) {
                             setPendingSave(save);
                             setSnackbar({
                                 visible: true,
-                                message: err?.response?.data?.error || err?.message || t("document.editorError"),
+                                message:
+                                    err?.response?.data?.error ||
+                                    err?.message ||
+                                    t("document.editorError"),
                             });
                             return;
                         }
@@ -438,7 +515,10 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                     }, 500);
                 }
             } catch (err: any) {
-                setSnackbar({ visible: true, message: err?.message || t("document.editorError") });
+                setSnackbar({
+                    visible: true,
+                    message: err?.message || t("document.editorError"),
+                });
             }
         },
         [id, filename],
@@ -463,11 +543,15 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
             <Modal
                 visible={finishModalVisible}
                 onDismiss={() => setFinishModalVisible(false)}
-                contentContainerStyle={styles.modal}>
+                contentContainerStyle={styles.modal}
+            >
                 <Text variant="titleLarge" style={{ marginBottom: 4 }}>
                     {t("document.finishTitle")}
                 </Text>
-                <Text variant="bodyMedium" style={{ color: "#666", marginBottom: 16 }}>
+                <Text
+                    variant="bodyMedium"
+                    style={{ color: "#666", marginBottom: 16 }}
+                >
                     {t("document.finishHint")}
                 </Text>
                 <EmployeePicker
@@ -479,14 +563,20 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                 <TouchableOpacity
                     style={[
                         styles.confirmBtn,
-                        (!finishSelectedEmployee || finishOrder.isPending) && styles.confirmBtnDisabled,
+                        (!finishSelectedEmployee || finishOrder.isPending) &&
+                            styles.confirmBtnDisabled,
                     ]}
                     activeOpacity={0.8}
                     disabled={!finishSelectedEmployee || finishOrder.isPending}
-                    onPress={() => finishOrder.mutate()}>
-                    {finishOrder.isPending ?
+                    onPress={() => finishOrder.mutate()}
+                >
+                    {finishOrder.isPending ? (
                         <ActivityIndicator size="small" color="#fff" />
-                    :   <Text style={styles.confirmBtnText}>{t("document.finishConfirm")}</Text>}
+                    ) : (
+                        <Text style={styles.confirmBtnText}>
+                            {t("document.finishConfirm")}
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </Modal>
         </Portal>
@@ -497,14 +587,20 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
     // which never fires on the web build (react-native-web only times
     // long-presses for Touchable/Pressable).
     const headerTitle =
-        mode === "edit" ? t("document.editing")
-        : canManualComplete ?
-            <TouchableOpacity onLongPress={() => setManualPinVisible(true)} delayLongPress={600}>
+        mode === "edit" ? (
+            t("document.editing")
+        ) : canManualComplete ? (
+            <TouchableOpacity
+                onLongPress={() => setManualPinVisible(true)}
+                delayLongPress={600}
+            >
                 <Text variant="titleLarge" numberOfLines={1}>
                     {filename}
                 </Text>
             </TouchableOpacity>
-        :   `${filename}`;
+        ) : (
+            `${filename}`
+        );
 
     const manualCompletionModals = (
         <>
@@ -522,9 +618,16 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                     onDismiss={() => setManualPin(null)}
                     onDone={() => {
                         setManualPin(null);
-                        setSnackbar({ visible: true, message: t("manual.success") });
-                        queryClient.invalidateQueries({ queryKey: ["document-meta", id] });
-                        queryClient.invalidateQueries({ queryKey: ["documents-overview"] });
+                        setSnackbar({
+                            visible: true,
+                            message: t("manual.success"),
+                        });
+                        queryClient.invalidateQueries({
+                            queryKey: ["document-meta", id],
+                        });
+                        queryClient.invalidateQueries({
+                            queryKey: ["documents-overview"],
+                        });
                     }}
                     documentId={Number(id)}
                     totalCycles={docMeta.total_cycles ?? 1}
@@ -535,24 +638,32 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
         </>
     );
 
-    const qcModal = canQcCheck && docMeta ? (
-        <QcCheckModal
-            visible={qcModalVisible}
-            onDismiss={() => setQcModalVisible(false)}
-            onDone={(engineerName) => {
-                setQcModalVisible(false);
-                setSnackbar({ visible: true, message: t("qc.success", { name: engineerName }) });
-                queryClient.invalidateQueries({ queryKey: ["document-meta", id] });
-                queryClient.invalidateQueries({ queryKey: ["documents-overview"] });
-            }}
-            projectNumber={docMeta.project_number ?? ""}
-            position={docMeta.position ?? ""}
-            workstation={docMeta.completion?.workstation ?? ""}
-            totalCycles={docMeta.total_cycles}
-            cycles={docMeta.qc_cycles ?? []}
-            history={docMeta.history ?? []}
-        />
-    ) : null;
+    const qcModal =
+        canQcCheck && docMeta ? (
+            <QcCheckModal
+                visible={qcModalVisible}
+                onDismiss={() => setQcModalVisible(false)}
+                onDone={(engineerName) => {
+                    setQcModalVisible(false);
+                    setSnackbar({
+                        visible: true,
+                        message: t("qc.success", { name: engineerName }),
+                    });
+                    queryClient.invalidateQueries({
+                        queryKey: ["document-meta", id],
+                    });
+                    queryClient.invalidateQueries({
+                        queryKey: ["documents-overview"],
+                    });
+                }}
+                projectNumber={docMeta.project_number ?? ""}
+                position={docMeta.position ?? ""}
+                workstation={docMeta.completion?.workstation ?? ""}
+                totalCycles={docMeta.total_cycles}
+                cycles={docMeta.qc_cycles ?? []}
+                history={docMeta.history ?? []}
+            />
+        ) : null;
 
     // QC action's header icon — green once every cycle is QC-OK, purple
     // while an order that REQUIRES QC (TMP file) still owes it, neutral
@@ -561,9 +672,11 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
         <Appbar.Action
             icon={docMeta?.qc_checked ? "shield-check" : "shield-lock-outline"}
             color={
-                docMeta?.qc_checked ? "#2e7d32"
-                : docMeta?.qc_required ? "#6a1b9a"
-                : undefined
+                docMeta?.qc_checked
+                    ? "#2e7d32"
+                    : docMeta?.qc_required
+                      ? "#6a1b9a"
+                      : undefined
             }
             onPress={() => setQcModalVisible(true)}
             disabled={loading}
@@ -572,21 +685,35 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
 
     const checkModal = (
         <Portal>
-            <Modal visible={checkModalVisible} onDismiss={closeCheckModal} contentContainerStyle={styles.modal}>
+            <Modal
+                visible={checkModalVisible}
+                onDismiss={closeCheckModal}
+                contentContainerStyle={styles.modal}
+            >
                 <Text variant="titleLarge" style={{ marginBottom: 4 }}>
                     {t("document.checkTitle")}
                 </Text>
-                <Text variant="bodyMedium" style={{ color: "#666", marginBottom: 12 }}>
+                <Text
+                    variant="bodyMedium"
+                    style={{ color: "#666", marginBottom: 12 }}
+                >
                     {t("document.checkHint")}
                 </Text>
 
-                <Text variant="labelLarge" style={{ marginBottom: 6, color: "#333" }}>
+                <Text
+                    variant="labelLarge"
+                    style={{ marginBottom: 6, color: "#333" }}
+                >
                     {t("document.checkCycleLabel", {
                         checked: docMeta?.checked_cycles ?? 0,
                         total: docMeta?.total_cycles ?? 1,
                     })}
                 </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginBottom: 16 }}
+                >
                     <View style={styles.cycleRow}>
                         {(docMeta?.cycles ?? []).map((cycle) => (
                             <TouchableOpacity
@@ -594,16 +721,26 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                                 style={[
                                     styles.cyclePill,
                                     cycle.checked && styles.cyclePillChecked,
-                                    (cycle.status === "issue" || cycle.awaitingFix) && styles.cyclePillIssue,
-                                    selectedCycleIndex === cycle.cycleIndex && styles.cyclePillSelected,
+                                    (cycle.status === "issue" ||
+                                        cycle.awaitingFix) &&
+                                        styles.cyclePillIssue,
+                                    selectedCycleIndex === cycle.cycleIndex &&
+                                        styles.cyclePillSelected,
                                 ]}
                                 activeOpacity={0.8}
-                                onPress={() => setSelectedCycleIndex(cycle.cycleIndex)}>
+                                onPress={() =>
+                                    setSelectedCycleIndex(cycle.cycleIndex)
+                                }
+                            >
                                 <Text
                                     style={[
                                         styles.cyclePillText,
-                                        (cycle.checked || cycle.status === "issue" || cycle.awaitingFix) && styles.cyclePillTextLight,
-                                    ]}>
+                                        (cycle.checked ||
+                                            cycle.status === "issue" ||
+                                            cycle.awaitingFix) &&
+                                            styles.cyclePillTextLight,
+                                    ]}
+                                >
                                     {cycle.cycleIndex}
                                 </Text>
                             </TouchableOpacity>
@@ -614,54 +751,86 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                     check and QC round with notes, e.g. what QC found that
                     this re-check is now verifying. */}
                 {checkedMeanwhile && (
-                    <Text variant="bodyMedium" style={{ color: "#c62828", fontWeight: "600", marginBottom: 8 }}>
+                    <Text
+                        variant="bodyMedium"
+                        style={{
+                            color: "#c62828",
+                            fontWeight: "600",
+                            marginBottom: 8,
+                        }}
+                    >
                         {t("document.checkedMeanwhileNotice", {
                             cycle: selectedCycleIndex,
                             name: selectedCycle?.employeeName ?? "?",
-                            time: selectedCycle?.checkedAt ?
-                                new Date(selectedCycle.checkedAt).toLocaleTimeString("cs-CZ", {
-                                    timeZone: "Europe/Prague",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                })
-                            :   "",
+                            time: selectedCycle?.checkedAt
+                                ? new Date(
+                                      selectedCycle.checkedAt,
+                                  ).toLocaleTimeString("cs-CZ", {
+                                      timeZone: "Europe/Prague",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                  })
+                                : "",
                         })}
                     </Text>
                 )}
-                {docMeta?.cycles?.find((c) => c.cycleIndex === selectedCycleIndex)?.awaitingFix && (
-                    <Text variant="bodyMedium" style={{ color: "#c62828", fontWeight: "600", marginBottom: 8 }}>
+                {docMeta?.cycles?.find(
+                    (c) => c.cycleIndex === selectedCycleIndex,
+                )?.awaitingFix && (
+                    <Text
+                        variant="bodyMedium"
+                        style={{
+                            color: "#c62828",
+                            fontWeight: "600",
+                            marginBottom: 8,
+                        }}
+                    >
                         {t("document.checkAwaitingFix")}
                     </Text>
                 )}
                 {selectedCycleIndex !== null && (
-                    <CycleHistory events={docMeta?.history ?? []} cycleIndex={selectedCycleIndex} />
+                    <CycleHistory
+                        events={docMeta?.history ?? []}
+                        cycleIndex={selectedCycleIndex}
+                    />
                 )}
 
                 <View style={styles.statusToggleRow}>
                     <TouchableOpacity
-                        style={[styles.statusToggleBtn, checkStatusChoice === "ok" && styles.statusToggleBtnOkActive]}
+                        style={[
+                            styles.statusToggleBtn,
+                            checkStatusChoice === "ok" &&
+                                styles.statusToggleBtnOkActive,
+                        ]}
                         activeOpacity={0.8}
-                        onPress={() => setCheckStatusChoice("ok")}>
+                        onPress={() => setCheckStatusChoice("ok")}
+                    >
                         <Text
                             style={[
                                 styles.statusToggleText,
-                                checkStatusChoice === "ok" && styles.statusToggleTextActive,
-                            ]}>
+                                checkStatusChoice === "ok" &&
+                                    styles.statusToggleTextActive,
+                            ]}
+                        >
                             {t("document.checkStatusOk")}
                         </Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                         style={[
                             styles.statusToggleBtn,
-                            checkStatusChoice === "issue" && styles.statusToggleBtnIssueActive,
+                            checkStatusChoice === "issue" &&
+                                styles.statusToggleBtnIssueActive,
                         ]}
                         activeOpacity={0.8}
-                        onPress={() => setCheckStatusChoice("issue")}>
+                        onPress={() => setCheckStatusChoice("issue")}
+                    >
                         <Text
                             style={[
                                 styles.statusToggleText,
-                                checkStatusChoice === "issue" && styles.statusToggleTextActive,
-                            ]}>
+                                checkStatusChoice === "issue" &&
+                                    styles.statusToggleTextActive,
+                            ]}
+                        >
                             {t("document.checkStatusIssue")}
                         </Text>
                     </TouchableOpacity>
@@ -686,22 +855,34 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                     style={[
                         styles.confirmBtn,
                         checkStatusChoice === "issue" && styles.confirmBtnIssue,
-                        (!checkSelectedEmployee || !selectedCycleIndex || submitCheck.isPending) &&
+                        (!checkSelectedEmployee ||
+                            !selectedCycleIndex ||
+                            submitCheck.isPending) &&
                             styles.confirmBtnDisabled,
                     ]}
                     activeOpacity={0.8}
-                    disabled={!checkSelectedEmployee || !selectedCycleIndex || submitCheck.isPending}
-                    onPress={() => submitCheck.mutate(checkedMeanwhile)}>
-                    {submitCheck.isPending ?
-                        <ActivityIndicator size="small" color="#fff" />
-                    :   <Text style={styles.confirmBtnText}>
-                            {checkedMeanwhile ?
-                                t("document.checkConfirmCycleAgain", { cycle: selectedCycleIndex })
-                            : selectedCycleIndex ?
-                                t("document.checkConfirmCycle", { cycle: selectedCycleIndex })
-                            :   t("document.checkConfirm")}
-                        </Text>
+                    disabled={
+                        !checkSelectedEmployee ||
+                        !selectedCycleIndex ||
+                        submitCheck.isPending
                     }
+                    onPress={() => submitCheck.mutate(checkedMeanwhile)}
+                >
+                    {submitCheck.isPending ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                        <Text style={styles.confirmBtnText}>
+                            {checkedMeanwhile
+                                ? t("document.checkConfirmCycleAgain", {
+                                      cycle: selectedCycleIndex,
+                                  })
+                                : selectedCycleIndex
+                                  ? t("document.checkConfirmCycle", {
+                                        cycle: selectedCycleIndex,
+                                    })
+                                  : t("document.checkConfirm")}
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </Modal>
         </Portal>
@@ -722,33 +903,55 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                         />
                     )}
                     {mode === "view" && canPrintLabel && (
-                        <Appbar.Action icon="printer" onPress={() => setLabelPickerVisible(true)} disabled={loading} />
+                        <Appbar.Action
+                            icon="printer"
+                            onPress={() => setLabelPickerVisible(true)}
+                            disabled={loading}
+                        />
                     )}
                     {mode === "view" && canQcCheck && qcAction}
                     {mode === "view" && canCheck && (
                         <Appbar.Action
-                            icon={docMeta?.checked ? "check-decagram" : "clipboard-check-outline"}
+                            icon={
+                                docMeta?.checked
+                                    ? "check-decagram"
+                                    : "clipboard-check-outline"
+                            }
                             color={docMeta?.checked ? "#2e7d32" : undefined}
                             onPress={() => openCheckModal()}
                             disabled={loading}
                         />
                     )}
-                    {mode === "view" && <Appbar.Action icon="pencil" onPress={handleEdit} disabled={loading} />}
+                    {mode === "view" && (
+                        <Appbar.Action
+                            icon="pencil"
+                            onPress={handleEdit}
+                            disabled={loading}
+                        />
+                    )}
                 </Appbar.Header>
                 <View style={styles.viewerContainer}>
-                    {mode === "view" ?
+                    {mode === "view" ? (
                         <iframe
                             src={pdfUrl}
-                            style={{ width: "100%", height: "100%", border: "none" }}
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                border: "none",
+                            }}
                             title={filename as string}
                         />
-                    : editSrc ?
+                    ) : editSrc ? (
                         <iframe
                             src={editSrc}
-                            style={{ width: "100%", height: "100%", border: "none" }}
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                border: "none",
+                            }}
                             title={t("document.iframeTitle")}
                         />
-                    :   null}
+                    ) : null}
                 </View>
                 {loading && (
                     <View style={styles.loadingOverlay}>
@@ -757,9 +960,19 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                 )}
                 <Snackbar
                     visible={snackbar.visible}
-                    onDismiss={() => setSnackbar({ ...snackbar, visible: false })}
+                    onDismiss={() =>
+                        setSnackbar({ ...snackbar, visible: false })
+                    }
                     duration={pendingSave ? 15000 : 4000}
-                    action={pendingSave ? { label: t("document.retrySave"), onPress: retrySave } : undefined}>
+                    action={
+                        pendingSave
+                            ? {
+                                  label: t("document.retrySave"),
+                                  onPress: retrySave,
+                              }
+                            : undefined
+                    }
+                >
                     {snackbar.message}
                 </Snackbar>
                 {employeePickerModal}
@@ -786,22 +999,36 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                     />
                 )}
                 {mode === "view" && canPrintLabel && (
-                    <Appbar.Action icon="printer" onPress={() => setLabelPickerVisible(true)} disabled={loading} />
+                    <Appbar.Action
+                        icon="printer"
+                        onPress={() => setLabelPickerVisible(true)}
+                        disabled={loading}
+                    />
                 )}
                 {mode === "view" && canQcCheck && qcAction}
                 {mode === "view" && canCheck && (
                     <Appbar.Action
-                        icon={docMeta?.checked ? "check-decagram" : "clipboard-check-outline"}
+                        icon={
+                            docMeta?.checked
+                                ? "check-decagram"
+                                : "clipboard-check-outline"
+                        }
                         color={docMeta?.checked ? "#2e7d32" : undefined}
                         onPress={() => openCheckModal()}
                         disabled={loading}
                     />
                 )}
-                {mode === "view" && <Appbar.Action icon="pencil" onPress={handleEdit} disabled={loading} />}
+                {mode === "view" && (
+                    <Appbar.Action
+                        icon="pencil"
+                        onPress={handleEdit}
+                        disabled={loading}
+                    />
+                )}
             </Appbar.Header>
 
             <View style={styles.viewerContainer}>
-                {mode === "view" ?
+                {mode === "view" ? (
                     <WebView
                         source={{
                             html: getPdfViewerHtml(
@@ -816,7 +1043,7 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                         javaScriptEnabled={true}
                         scrollEnabled={true}
                     />
-                : editHtml ?
+                ) : editHtml ? (
                     <WebView
                         ref={webViewRef}
                         source={{ html: editHtml }}
@@ -827,7 +1054,7 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                         onMessage={handleWebViewMessage}
                         onError={handleWebViewError}
                     />
-                :   null}
+                ) : null}
                 {loading && (
                     <View style={styles.loadingOverlay}>
                         <ActivityIndicator size="large" color="#fff" />
@@ -839,7 +1066,12 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
                 visible={snackbar.visible}
                 onDismiss={() => setSnackbar({ ...snackbar, visible: false })}
                 duration={pendingSave ? 15000 : 4000}
-                action={pendingSave ? { label: t("document.retrySave"), onPress: retrySave } : undefined}>
+                action={
+                    pendingSave
+                        ? { label: t("document.retrySave"), onPress: retrySave }
+                        : undefined
+                }
+            >
                 {snackbar.message}
             </Snackbar>
             {employeePickerModal}
@@ -851,7 +1083,12 @@ window.ReactNativeWebView={postMessage:function(m){window.parent.postMessage(JSO
     );
 }
 
-function getPdfViewerHtml(url: string, docName: string, loadingText: string, errorPrefix: string) {
+function getPdfViewerHtml(
+    url: string,
+    docName: string,
+    loadingText: string,
+    errorPrefix: string,
+) {
     const safeUrl = JSON.stringify(url);
     const safeDocName = docName.replace(/[<>]/g, "");
     const safeLoadingText = loadingText.replace(/[<>]/g, "");
@@ -912,7 +1149,11 @@ function getPdfViewerHtml(url: string, docName: string, loadingText: string, err
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: "#fff" },
-    viewerContainer: { flex: 1, position: "relative", backgroundColor: "#f5f5f5" },
+    viewerContainer: {
+        flex: 1,
+        position: "relative",
+        backgroundColor: "#f5f5f5",
+    },
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
         backgroundColor: "rgba(0,0,0,0.3)",
@@ -943,8 +1184,14 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         alignItems: "center",
     },
-    statusToggleBtnOkActive: { backgroundColor: "#2e7d32", borderColor: "#2e7d32" },
-    statusToggleBtnIssueActive: { backgroundColor: "#c62828", borderColor: "#c62828" },
+    statusToggleBtnOkActive: {
+        backgroundColor: "#2e7d32",
+        borderColor: "#2e7d32",
+    },
+    statusToggleBtnIssueActive: {
+        backgroundColor: "#c62828",
+        borderColor: "#c62828",
+    },
     statusToggleText: { fontWeight: "600", color: "#333" },
     statusToggleTextActive: { color: "#fff" },
     cycleRow: { flexDirection: "row", gap: 8 },

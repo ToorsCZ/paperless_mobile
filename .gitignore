@@ -43,3 +43,5 @@ yarn-error.*
 
 # UI/UX docs
 /docs
+# IDE
+.idea/

@@ -13,7 +13,11 @@ function resolveBaseUrl(): string {
     // hostname, a different port, http vs https). Deriving it from
     // window.location avoids hardcoding a server address that would silently
     // break for anyone reaching it a different way than we assumed here.
-    if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.origin) {
+    if (
+        Platform.OS === "web" &&
+        typeof window !== "undefined" &&
+        window.location?.origin
+    ) {
         return window.location.origin;
     }
 
@@ -22,8 +26,10 @@ function resolveBaseUrl(): string {
     // Use the configured hostname when on HTTPS (must match the TLS cert's CN).
     // Fall back to the hardcoded IP for plain HTTP / dev builds.
     const host = useHttps
-        ? (process.env.EXPO_PUBLIC_BACKEND_HOST || "tocz-app4.toors.cz")
-        : (__DEV__ ? "localhost" : "10.110.10.6");
+        ? process.env.EXPO_PUBLIC_BACKEND_HOST || "tocz-app4.toors.cz"
+        : __DEV__
+          ? "localhost"
+          : "10.110.10.6";
     return debuggerHost ? `http://${ip}:5300` : `${scheme}://${host}:5300`;
 }
 

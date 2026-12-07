@@ -1,6 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, FlatList } from "react-native";
-import { Appbar, Text, Card, IconButton, Portal, Modal, TextInput, Snackbar, SegmentedButtons } from "react-native-paper";
+import {
+    View,
+    StyleSheet,
+    ActivityIndicator,
+    TouchableOpacity,
+    FlatList,
+} from "react-native";
+import {
+    Appbar,
+    Text,
+    Card,
+    IconButton,
+    Portal,
+    Modal,
+    TextInput,
+    Snackbar,
+    SegmentedButtons,
+} from "react-native-paper";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import apiClient from "../../src/api/client";
@@ -46,15 +62,24 @@ export default function EmployeeAdminScreen() {
     // under a different base, plus a PIN), and the prep checklist's BAAN
     // code list — that one is its own panel (BaanCodesAdmin), not a name list —
     // and reprinting an order's box labels (LabelReprintAdmin).
-    const [kind, setKind] = useState<"employees" | "engineers" | "baan" | "labels">("employees");
+    const [kind, setKind] = useState<
+        "employees" | "engineers" | "baan" | "labels"
+    >("employees");
     const isEngineers = kind === "engineers";
     // The two panels that aren't a name list.
     const isPanel = kind === "baan" || kind === "labels";
-    const base = isEngineers ? "/employees/admin/quality-engineers" : "/employees/admin";
+    const base = isEngineers
+        ? "/employees/admin/quality-engineers"
+        : "/employees/admin";
 
-    const { data: employees, isLoading, isError } = useQuery<EmployeeAdmin[]>({
+    const {
+        data: employees,
+        isLoading,
+        isError,
+    } = useQuery<EmployeeAdmin[]>({
         queryKey: ["employees-admin", kind, pin],
-        queryFn: async () => (await apiClient.get(base, { headers: authHeaders })).data,
+        queryFn: async () =>
+            (await apiClient.get(base, { headers: authHeaders })).data,
         enabled: !!pin && !isPanel,
     });
 
@@ -62,7 +87,10 @@ export default function EmployeeAdminScreen() {
         const msg = error?.response?.data?.error || error.message;
         setSnackbar({ visible: true, message: msg });
     };
-    const onMutated = () => queryClient.invalidateQueries({ queryKey: ["employees-admin", kind, pin] });
+    const onMutated = () =>
+        queryClient.invalidateQueries({
+            queryKey: ["employees-admin", kind, pin],
+        });
 
     // `pin` in the body is the engineer's QC PIN (engineers only) — distinct
     // from the admin PIN in the header.
@@ -73,15 +101,31 @@ export default function EmployeeAdminScreen() {
         onError,
     });
     const updateEntry = useMutation({
-        mutationFn: async ({ id, ...body }: { id: number; name: string; pin?: string }) =>
-            (await apiClient.put(`${base}/${id}`, body, { headers: authHeaders })).data,
+        mutationFn: async ({
+            id,
+            ...body
+        }: {
+            id: number;
+            name: string;
+            pin?: string;
+        }) =>
+            (
+                await apiClient.put(`${base}/${id}`, body, {
+                    headers: authHeaders,
+                })
+            ).data,
         onSuccess: onMutated,
         onError,
     });
     const setActive = useMutation({
         mutationFn: async ({ id, active }: { id: number; active: boolean }) =>
-            (await apiClient.post(`${base}/${id}/${active ? "restore" : "hide"}`, {}, { headers: authHeaders }))
-                .data,
+            (
+                await apiClient.post(
+                    `${base}/${id}/${active ? "restore" : "hide"}`,
+                    {},
+                    { headers: authHeaders },
+                )
+            ).data,
         onSuccess: onMutated,
         onError,
     });
@@ -125,12 +169,16 @@ export default function EmployeeAdminScreen() {
             <Appbar.Header>
                 <Appbar.BackAction onPress={goBack} />
                 <Appbar.Content title={t("admin.title")} />
-                {!isPanel && <Appbar.Action icon="plus" onPress={openCreateModal} />}
+                {!isPanel && (
+                    <Appbar.Action icon="plus" onPress={openCreateModal} />
+                )}
             </Appbar.Header>
 
             <SegmentedButtons
                 value={kind}
-                onValueChange={(v) => setKind(v as "employees" | "engineers" | "baan" | "labels")}
+                onValueChange={(v) =>
+                    setKind(v as "employees" | "engineers" | "baan" | "labels")
+                }
                 style={styles.kindToggle}
                 buttons={[
                     { value: "employees", label: t("admin.employeesTab") },
@@ -143,14 +191,18 @@ export default function EmployeeAdminScreen() {
             {kind === "labels" && pin && (
                 <LabelReprintAdmin
                     authHeaders={authHeaders}
-                    onMessage={(message) => setSnackbar({ visible: true, message })}
+                    onMessage={(message) =>
+                        setSnackbar({ visible: true, message })
+                    }
                 />
             )}
 
             {kind === "baan" && pin && (
                 <BaanCodesAdmin
                     authHeaders={authHeaders}
-                    onMessage={(message) => setSnackbar({ visible: true, message })}
+                    onMessage={(message) =>
+                        setSnackbar({ visible: true, message })
+                    }
                 />
             )}
 
@@ -176,24 +228,43 @@ export default function EmployeeAdminScreen() {
                         </View>
                     }
                     renderItem={({ item }) => (
-                        <Card style={[styles.card, !item.active && styles.cardHidden]}>
+                        <Card
+                            style={[
+                                styles.card,
+                                !item.active && styles.cardHidden,
+                            ]}
+                        >
                             <Card.Content style={styles.row}>
                                 <View style={{ flex: 1 }}>
                                     <Text
                                         variant="titleMedium"
-                                        style={!item.active && styles.hiddenText}>
+                                        style={
+                                            !item.active && styles.hiddenText
+                                        }
+                                    >
                                         {item.name}
                                     </Text>
                                     {!item.active && (
-                                        <Text variant="bodySmall" style={styles.hiddenBadge}>
+                                        <Text
+                                            variant="bodySmall"
+                                            style={styles.hiddenBadge}
+                                        >
                                             {t("admin.hidden")}
                                         </Text>
                                     )}
                                 </View>
-                                <IconButton icon="pencil" onPress={() => openRenameModal(item)} />
+                                <IconButton
+                                    icon="pencil"
+                                    onPress={() => openRenameModal(item)}
+                                />
                                 <IconButton
                                     icon={item.active ? "eye-off" : "eye"}
-                                    onPress={() => setActive.mutate({ id: item.id, active: !item.active })}
+                                    onPress={() =>
+                                        setActive.mutate({
+                                            id: item.id,
+                                            active: !item.active,
+                                        })
+                                    }
                                 />
                             </Card.Content>
                         </Card>
@@ -202,15 +273,19 @@ export default function EmployeeAdminScreen() {
             )}
 
             <Portal>
-                <Modal visible={nameModalVisible} onDismiss={closeNameModal} contentContainerStyle={styles.modal}>
+                <Modal
+                    visible={nameModalVisible}
+                    onDismiss={closeNameModal}
+                    contentContainerStyle={styles.modal}
+                >
                     <Text variant="titleLarge" style={{ marginBottom: 12 }}>
-                        {isEngineers ?
-                            editingId === null ?
-                                t("admin.addEngineer")
-                            :   t("admin.editEngineer")
-                        : editingId === null ?
-                            t("admin.addEmployee")
-                        :   t("admin.renameEmployee")}
+                        {isEngineers
+                            ? editingId === null
+                                ? t("admin.addEngineer")
+                                : t("admin.editEngineer")
+                            : editingId === null
+                              ? t("admin.addEmployee")
+                              : t("admin.renameEmployee")}
                     </Text>
                     <TextInput
                         mode="outlined"
@@ -232,22 +307,33 @@ export default function EmployeeAdminScreen() {
                                 style={{ marginTop: 12 }}
                                 onSubmitEditing={saveName}
                             />
-                            <Text variant="bodySmall" style={{ color: "#666", marginTop: 4 }}>
-                                {editingId === null ? t("admin.engineerPinHint") : t("admin.engineerPinKeepHint")}
+                            <Text
+                                variant="bodySmall"
+                                style={{ color: "#666", marginTop: 4 }}
+                            >
+                                {editingId === null
+                                    ? t("admin.engineerPinHint")
+                                    : t("admin.engineerPinKeepHint")}
                             </Text>
                         </>
                     )}
                     <TouchableOpacity
                         style={[
                             styles.confirmBtn,
-                            (!nameInput.trim() || pinMissing || savingName) && styles.confirmBtnDisabled,
+                            (!nameInput.trim() || pinMissing || savingName) &&
+                                styles.confirmBtnDisabled,
                         ]}
                         activeOpacity={0.8}
                         disabled={!nameInput.trim() || pinMissing || savingName}
-                        onPress={saveName}>
-                        {savingName ?
+                        onPress={saveName}
+                    >
+                        {savingName ? (
                             <ActivityIndicator size="small" color="#fff" />
-                        :   <Text style={styles.confirmBtnText}>{t("admin.save")}</Text>}
+                        ) : (
+                            <Text style={styles.confirmBtnText}>
+                                {t("admin.save")}
+                            </Text>
+                        )}
                     </TouchableOpacity>
                 </Modal>
             </Portal>
@@ -255,7 +341,8 @@ export default function EmployeeAdminScreen() {
             <Snackbar
                 visible={snackbar.visible}
                 onDismiss={() => setSnackbar({ visible: false, message: "" })}
-                duration={4000}>
+                duration={4000}
+            >
                 {snackbar.message}
             </Snackbar>
         </View>
@@ -264,7 +351,12 @@ export default function EmployeeAdminScreen() {
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: "#fff" },
-    center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+    center: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 24,
+    },
     list: { padding: 12, flexGrow: 1 },
     kindToggle: { marginHorizontal: 12, marginTop: 12 },
     card: { marginBottom: 8 },
@@ -272,7 +364,12 @@ const styles = StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center" },
     hiddenText: { color: "#999" },
     hiddenBadge: { color: "#c62828" },
-    modal: { backgroundColor: "#fff", marginHorizontal: 24, borderRadius: 16, padding: 24 },
+    modal: {
+        backgroundColor: "#fff",
+        marginHorizontal: 24,
+        borderRadius: 16,
+        padding: 24,
+    },
     confirmBtn: {
         backgroundColor: "#ff5100",
         borderRadius: 10,

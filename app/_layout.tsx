@@ -54,7 +54,14 @@ export default function RootLayout() {
 
     if (!languageLoaded) {
         return (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" }}>
+            <View
+                style={{
+                    flex: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "#fff",
+                }}
+            >
                 <ActivityIndicator size="large" color="#ff5100" />
             </View>
         );
@@ -70,14 +77,27 @@ export default function RootLayout() {
                             headerStyle: { backgroundColor: "#fff" },
                             headerTintColor: "#ff5100",
                             headerTitleStyle: { fontWeight: "bold" },
-                        }}>
-                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                        <Stack.Screen name="kiosk" options={{ headerShown: false }} />
+                        }}
+                    >
+                        <Stack.Screen
+                            name="(tabs)"
+                            options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                            name="kiosk"
+                            options={{ headerShown: false }}
+                        />
                         <Stack.Screen
                             name="document/[id]"
-                            options={{ title: t("document.title"), headerShown: false }}
+                            options={{
+                                title: t("document.title"),
+                                headerShown: false,
+                            }}
                         />
-                        <Stack.Screen name="admin/employees" options={{ headerShown: false }} />
+                        <Stack.Screen
+                            name="admin/employees"
+                            options={{ headerShown: false }}
+                        />
                     </Stack>
                     <ConnectionErrorOverlay />
                 </PaperProvider>

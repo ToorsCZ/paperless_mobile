@@ -24,11 +24,18 @@ export default function PbomTypePickerModal({
 }: PbomTypePickerModalProps) {
     return (
         <Portal>
-            <Modal visible={visible} onDismiss={onDismiss} contentContainerStyle={styles.modal}>
+            <Modal
+                visible={visible}
+                onDismiss={onDismiss}
+                contentContainerStyle={styles.modal}
+            >
                 <Text variant="titleMedium" style={{ marginBottom: 4 }}>
                     {t("search.selectType")}
                 </Text>
-                <Text variant="bodySmall" style={{ color: "#999", marginBottom: 12 }}>
+                <Text
+                    variant="bodySmall"
+                    style={{ color: "#999", marginBottom: 12 }}
+                >
                     {t("search.selectTypeHint")}
                 </Text>
                 <FlatList
@@ -36,16 +43,30 @@ export default function PbomTypePickerModal({
                     keyExtractor={(opt) => String(opt.document_type)}
                     renderItem={({ item: opt }) => (
                         <List.Item
-                            title={t(`docType.${opt.name}`, { defaultValue: opt.name })}
+                            title={t(`docType.${opt.name}`, {
+                                defaultValue: opt.name,
+                            })}
                             onPress={() => onSelect(opt.document_type)}
-                            right={() => <Ionicons name="chevron-forward" size={20} color="#ccc" />}
+                            right={() => (
+                                <Ionicons
+                                    name="chevron-forward"
+                                    size={20}
+                                    color="#ccc"
+                                />
+                            )}
                             disabled={disabled}
                         />
                     )}
                     ItemSeparatorComponent={Divider}
                 />
-                <TouchableOpacity style={styles.pillBtnCancel} activeOpacity={0.8} onPress={onDismiss}>
-                    <Text style={styles.pillBtnCancelText}>{t("search.cancel")}</Text>
+                <TouchableOpacity
+                    style={styles.pillBtnCancel}
+                    activeOpacity={0.8}
+                    onPress={onDismiss}
+                >
+                    <Text style={styles.pillBtnCancelText}>
+                        {t("search.cancel")}
+                    </Text>
                 </TouchableOpacity>
             </Modal>
         </Portal>

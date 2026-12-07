@@ -1,9 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, ActivityIndicator, Platform, TouchableOpacity, ScrollView } from "react-native";
+import {
+    View,
+    StyleSheet,
+    ActivityIndicator,
+    Platform,
+    TouchableOpacity,
+    ScrollView,
+} from "react-native";
 import { Portal, Modal, Text, Snackbar } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { writeAsStringAsync, cacheDirectory, EncodingType } from "expo-file-system/legacy";
+import {
+    writeAsStringAsync,
+    cacheDirectory,
+    EncodingType,
+} from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import apiClient from "../api/client";
 import { t } from "../i18n";
@@ -26,8 +37,13 @@ interface PrepChecklistItem {
  * back to returning the raw PDF bytes so the worker can still send it
  * somewhere manually (share sheet / dev testing).
  */
-export async function postPrepLabel(url: string, body: { projectNumber: string; position: string; [key: string]: unknown }) {
-    const response = await apiClient.post(url, body, { responseType: "arraybuffer" });
+export async function postPrepLabel(
+    url: string,
+    body: { projectNumber: string; position: string; [key: string]: unknown },
+) {
+    const response = await apiClient.post(url, body, {
+        responseType: "arraybuffer",
+    });
     const contentType = String(response.headers["content-type"] || "");
     if (contentType.includes("application/json")) return;
 
@@ -43,7 +59,9 @@ export async function postPrepLabel(url: string, body: { projectNumber: string; 
 
     const base64 = arrayBufferToBase64(response.data);
     const fileUri = `${cacheDirectory}${filename}`;
-    await writeAsStringAsync(fileUri, base64, { encoding: EncodingType.Base64 });
+    await writeAsStringAsync(fileUri, base64, {
+        encoding: EncodingType.Base64,
+    });
 
     if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(fileUri, {
@@ -59,17 +77,28 @@ export async function postPrepLabel(url: string, body: { projectNumber: string; 
 export interface PrepLabelStatus {
     // Door count from the PTL order file — the server prints this many; null if unknown.
     doors: number | null;
-    printed: { employeeName: string; printedAt: string; totalCycles: number } | null;
+    printed: {
+        employeeName: string;
+        printedAt: string;
+        totalCycles: number;
+    } | null;
 }
 
 /** Whether (and how) this order's prep label was already printed. */
-export function usePrepLabelStatus(projectNumber: string, position: string, enabled: boolean) {
+export function usePrepLabelStatus(
+    projectNumber: string,
+    position: string,
+    enabled: boolean,
+) {
     return useQuery<PrepLabelStatus>({
         queryKey: ["prep-label-status", projectNumber, position],
         queryFn: async () => {
-            const response = await apiClient.get("/workstations/prep-label-status", {
-                params: { projectNumber, position },
-            });
+            const response = await apiClient.get(
+                "/workstations/prep-label-status",
+                {
+                    params: { projectNumber, position },
+                },
+            );
             return response.data;
         },
         enabled: enabled && !!projectNumber && !!position,
@@ -112,10 +141,16 @@ export default function PrepLabelModal({
     onPrinted,
 }: PrepLabelModalProps) {
     const queryClient = useQueryClient();
-    const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null);
+    const [selectedEmployee, setSelectedEmployee] = useState<string | null>(
+        null,
+    );
     const [snackbar, setSnackbar] = useState({ visible: false, message: "" });
     const { data: employees } = useEmployees(visible);
-    const { data: status, isLoading: statusLoading } = usePrepLabelStatus(projectNumber, position, visible);
+    const { data: status, isLoading: statusLoading } = usePrepLabelStatus(
+        projectNumber,
+        position,
+        visible,
+    );
     const doorCount = status?.doors ?? totalCycles;
 
     // Same idea as motorOrderService's isNonPtlOrder check on the backend,
@@ -154,11 +189,17 @@ export default function PrepLabelModal({
             return response.data;
         },
         onSuccess: (data) => {
-            queryClient.setQueryData(["prep-items", projectNumber, position], data);
+            queryClient.setQueryData(
+                ["prep-items", projectNumber, position],
+                data,
+            );
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("document.prepItemCheckError", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("document.prepItemCheckError", { msg }),
+            });
         },
     });
 
@@ -174,11 +215,17 @@ export default function PrepLabelModal({
             return response.data;
         },
         onSuccess: (data) => {
-            queryClient.setQueryData(["prep-items", projectNumber, position], data);
+            queryClient.setQueryData(
+                ["prep-items", projectNumber, position],
+                data,
+            );
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("document.prepItemCheckError", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("document.prepItemCheckError", { msg }),
+            });
         },
     });
 
@@ -200,123 +247,227 @@ export default function PrepLabelModal({
             // now rather than waiting for a pull-to-refresh.
             queryClient.invalidateQueries({ queryKey: ["prep-queue"] });
             // …and from now on this dialog offers reprints instead.
-            queryClient.invalidateQueries({ queryKey: ["prep-label-status", projectNumber, position] });
+            queryClient.invalidateQueries({
+                queryKey: ["prep-label-status", projectNumber, position],
+            });
             onDismiss();
             onPrinted?.();
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("document.labelPrintError", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("document.labelPrintError", { msg }),
+            });
         },
     });
 
     return (
         <>
             <Portal>
-                <Modal visible={visible} onDismiss={onDismiss} contentContainerStyle={styles.modal}>
-                    {statusLoading ?
-                        <ActivityIndicator size="small" style={{ marginVertical: 24 }} />
-                    : status?.printed ?
+                <Modal
+                    visible={visible}
+                    onDismiss={onDismiss}
+                    contentContainerStyle={styles.modal}
+                >
+                    {statusLoading ? (
+                        <ActivityIndicator
+                            size="small"
+                            style={{ marginVertical: 24 }}
+                        />
+                    ) : status?.printed ? (
                         <ReprintDoors
                             visible={visible}
                             printed={status.printed}
                             projectNumber={projectNumber}
                             position={position}
                             onPrinted={() => {
-                                setSnackbar({ visible: true, message: t("document.labelPrinted") });
+                                setSnackbar({
+                                    visible: true,
+                                    message: t("document.labelPrinted"),
+                                });
                                 onDismiss();
                             }}
-                            onError={(msg) => setSnackbar({ visible: true, message: t("document.labelPrintError", { msg }) })}
+                            onError={(msg) =>
+                                setSnackbar({
+                                    visible: true,
+                                    message: t("document.labelPrintError", {
+                                        msg,
+                                    }),
+                                })
+                            }
                         />
-                    :   <>
-                    <Text variant="titleLarge" style={{ marginBottom: 4 }}>
-                        {t("document.printLabel")}
-                    </Text>
-                    <Text variant="bodyMedium" style={{ color: "#666", marginBottom: 16 }}>
-                        {t("document.printLabelHint")}
-                    </Text>
-                    {doorCount > 1 && (
-                        <Text variant="bodyMedium" style={styles.doorCount}>
-                            {t("document.printLabelDoorCount", { count: doorCount })}
-                        </Text>
-                    )}
-                    {prepChecklistLoading && <ActivityIndicator size="small" style={{ marginVertical: 12 }} />}
-
-                    {prepItems.length > 0 && (
-                        <View style={{ marginBottom: 16 }}>
-                            <Text variant="titleSmall" style={{ marginBottom: 4 }}>
-                                {t("document.prepChecklistTitle")}
+                    ) : (
+                        <>
+                            <Text
+                                variant="titleLarge"
+                                style={{ marginBottom: 4 }}
+                            >
+                                {t("document.printLabel")}
                             </Text>
-                            <Text variant="bodySmall" style={{ color: "#666", marginBottom: 8 }}>
-                                {t("document.prepChecklistHint")}
+                            <Text
+                                variant="bodyMedium"
+                                style={{ color: "#666", marginBottom: 16 }}
+                            >
+                                {t("document.printLabelHint")}
                             </Text>
-                            <ScrollView style={styles.prepChecklist}>
-                                {prepItems.map((item) => {
-                                    const rowDisabled =
-                                        !selectedEmployee || checkPrepItem.isPending || uncheckPrepItem.isPending;
-                                    return (
-                                        <TouchableOpacity
-                                            key={item.itemID}
-                                            style={styles.prepChecklistRow}
-                                            activeOpacity={0.7}
-                                            disabled={rowDisabled}
-                                            onPress={() =>
-                                                item.checked ?
-                                                    uncheckPrepItem.mutate({ itemID: item.itemID })
-                                                :   checkPrepItem.mutate({ itemID: item.itemID, itemDesc: item.itemDesc })
-                                            }>
-                                            <Ionicons
-                                                name={item.checked ? "checkbox" : "square-outline"}
-                                                size={22}
-                                                color={item.checked ? "#2e7d32" : "#909090"}
-                                            />
-                                            <View style={{ flex: 1, marginLeft: 10 }}>
-                                                <Text
-                                                    variant="bodyMedium"
-                                                    style={item.checked ? styles.prepItemTextChecked : undefined}>
-                                                    {item.itemDesc || item.itemID}
-                                                </Text>
-                                                <Text variant="bodySmall" style={{ color: "#999" }}>
-                                                    {item.itemID} · {item.itemQuantity} {item.unit}
-                                                </Text>
-                                            </View>
-                                        </TouchableOpacity>
-                                    );
-                                })}
-                            </ScrollView>
-                        </View>
+                            {doorCount > 1 && (
+                                <Text
+                                    variant="bodyMedium"
+                                    style={styles.doorCount}
+                                >
+                                    {t("document.printLabelDoorCount", {
+                                        count: doorCount,
+                                    })}
+                                </Text>
+                            )}
+                            {prepChecklistLoading && (
+                                <ActivityIndicator
+                                    size="small"
+                                    style={{ marginVertical: 12 }}
+                                />
+                            )}
+
+                            {prepItems.length > 0 && (
+                                <View style={{ marginBottom: 16 }}>
+                                    <Text
+                                        variant="titleSmall"
+                                        style={{ marginBottom: 4 }}
+                                    >
+                                        {t("document.prepChecklistTitle")}
+                                    </Text>
+                                    <Text
+                                        variant="bodySmall"
+                                        style={{
+                                            color: "#666",
+                                            marginBottom: 8,
+                                        }}
+                                    >
+                                        {t("document.prepChecklistHint")}
+                                    </Text>
+                                    <ScrollView style={styles.prepChecklist}>
+                                        {prepItems.map((item) => {
+                                            const rowDisabled =
+                                                !selectedEmployee ||
+                                                checkPrepItem.isPending ||
+                                                uncheckPrepItem.isPending;
+                                            return (
+                                                <TouchableOpacity
+                                                    key={item.itemID}
+                                                    style={
+                                                        styles.prepChecklistRow
+                                                    }
+                                                    activeOpacity={0.7}
+                                                    disabled={rowDisabled}
+                                                    onPress={() =>
+                                                        item.checked
+                                                            ? uncheckPrepItem.mutate(
+                                                                  {
+                                                                      itemID: item.itemID,
+                                                                  },
+                                                              )
+                                                            : checkPrepItem.mutate(
+                                                                  {
+                                                                      itemID: item.itemID,
+                                                                      itemDesc:
+                                                                          item.itemDesc,
+                                                                  },
+                                                              )
+                                                    }
+                                                >
+                                                    <Ionicons
+                                                        name={
+                                                            item.checked
+                                                                ? "checkbox"
+                                                                : "square-outline"
+                                                        }
+                                                        size={22}
+                                                        color={
+                                                            item.checked
+                                                                ? "#2e7d32"
+                                                                : "#909090"
+                                                        }
+                                                    />
+                                                    <View
+                                                        style={{
+                                                            flex: 1,
+                                                            marginLeft: 10,
+                                                        }}
+                                                    >
+                                                        <Text
+                                                            variant="bodyMedium"
+                                                            style={
+                                                                item.checked
+                                                                    ? styles.prepItemTextChecked
+                                                                    : undefined
+                                                            }
+                                                        >
+                                                            {item.itemDesc ||
+                                                                item.itemID}
+                                                        </Text>
+                                                        <Text
+                                                            variant="bodySmall"
+                                                            style={{
+                                                                color: "#999",
+                                                            }}
+                                                        >
+                                                            {item.itemID} ·{" "}
+                                                            {item.itemQuantity}{" "}
+                                                            {item.unit}
+                                                        </Text>
+                                                    </View>
+                                                </TouchableOpacity>
+                                            );
+                                        })}
+                                    </ScrollView>
+                                </View>
+                            )}
+
+                            <EmployeePicker
+                                employees={employees}
+                                selected={selectedEmployee}
+                                onSelect={setSelectedEmployee}
+                                style={{ marginBottom: 16 }}
+                            />
+
+                            <TouchableOpacity
+                                style={[
+                                    styles.confirmBtn,
+                                    (!selectedEmployee ||
+                                        printLabel.isPending ||
+                                        prepChecklistLoading ||
+                                        !prepAllChecked) &&
+                                        styles.confirmBtnDisabled,
+                                ]}
+                                activeOpacity={0.8}
+                                disabled={
+                                    !selectedEmployee ||
+                                    printLabel.isPending ||
+                                    prepChecklistLoading ||
+                                    !prepAllChecked
+                                }
+                                onPress={() => printLabel.mutate()}
+                            >
+                                {printLabel.isPending ? (
+                                    <ActivityIndicator
+                                        size="small"
+                                        color="#fff"
+                                    />
+                                ) : (
+                                    <Text style={styles.confirmBtnText}>
+                                        {t("document.printLabelConfirm")}
+                                    </Text>
+                                )}
+                            </TouchableOpacity>
+                        </>
                     )}
-
-                    <EmployeePicker
-                        employees={employees}
-                        selected={selectedEmployee}
-                        onSelect={setSelectedEmployee}
-                        style={{ marginBottom: 16 }}
-                    />
-
-                    <TouchableOpacity
-                        style={[
-                            styles.confirmBtn,
-                            (!selectedEmployee || printLabel.isPending || prepChecklistLoading || !prepAllChecked) &&
-                                styles.confirmBtnDisabled,
-                        ]}
-                        activeOpacity={0.8}
-                        disabled={
-                            !selectedEmployee || printLabel.isPending || prepChecklistLoading || !prepAllChecked
-                        }
-                        onPress={() => printLabel.mutate()}>
-                        {printLabel.isPending ?
-                            <ActivityIndicator size="small" color="#fff" />
-                        :   <Text style={styles.confirmBtnText}>{t("document.printLabelConfirm")}</Text>}
-                    </TouchableOpacity>
-                    </>
-                    }
                 </Modal>
             </Portal>
             <Snackbar
                 visible={snackbar.visible}
                 onDismiss={() => setSnackbar({ visible: false, message: "" })}
-                duration={4000}>
+                duration={4000}
+            >
                 {snackbar.message}
             </Snackbar>
         </>
@@ -344,7 +495,10 @@ function ReprintDoors({
     onPrinted: () => void;
     onError: (msg: string) => void;
 }) {
-    const doors = Array.from({ length: Math.max(1, printed.totalCycles) }, (_, i) => i + 1);
+    const doors = Array.from(
+        { length: Math.max(1, printed.totalCycles) },
+        (_, i) => i + 1,
+    );
     const [selected, setSelected] = useState<Set<number>>(new Set());
 
     // Fresh selection each time; a single-door order has nothing to choose.
@@ -368,7 +522,8 @@ function ReprintDoors({
                 cycles: [...selected].sort((a, b) => a - b),
             }),
         onSuccess: onPrinted,
-        onError: (error: any) => onError(error?.response?.data?.error || error.message),
+        onError: (error: any) =>
+            onError(error?.response?.data?.error || error.message),
     });
 
     const allSelected = selected.size === doors.length;
@@ -387,20 +542,34 @@ function ReprintDoors({
                 {t("reprint.title")}
             </Text>
             <Text variant="bodyMedium" style={styles.doorCount}>
-                {t("reprint.alreadyPrinted", { date: printedAt, name: printed.employeeName })}
+                {t("reprint.alreadyPrinted", {
+                    date: printedAt,
+                    name: printed.employeeName,
+                })}
             </Text>
-            <Text variant="bodyMedium" style={{ color: "#666", marginBottom: 12 }}>
+            <Text
+                variant="bodyMedium"
+                style={{ color: "#666", marginBottom: 12 }}
+            >
                 {doors.length > 1 ? t("reprint.hint") : t("reprint.hintSingle")}
             </Text>
 
             {doors.length > 1 && (
                 <>
                     <TouchableOpacity
-                        onPress={() => setSelected(new Set(allSelected ? [] : doors))}
-                        style={{ alignSelf: "flex-end", marginBottom: 8 }}>
-                        <Text style={styles.link}>{allSelected ? t("reprint.none") : t("reprint.all")}</Text>
+                        onPress={() =>
+                            setSelected(new Set(allSelected ? [] : doors))
+                        }
+                        style={{ alignSelf: "flex-end", marginBottom: 8 }}
+                    >
+                        <Text style={styles.link}>
+                            {allSelected ? t("reprint.none") : t("reprint.all")}
+                        </Text>
                     </TouchableOpacity>
-                    <ScrollView style={styles.doorGrid} contentContainerStyle={styles.doorGridContent}>
+                    <ScrollView
+                        style={styles.doorGrid}
+                        contentContainerStyle={styles.doorGridContent}
+                    >
                         {doors.map((door) => {
                             const on = selected.has(door);
                             return (
@@ -408,8 +577,14 @@ function ReprintDoors({
                                     key={door}
                                     style={[styles.door, on && styles.doorOn]}
                                     activeOpacity={0.7}
-                                    onPress={() => toggle(door)}>
-                                    <Text style={[styles.doorText, on && styles.doorTextOn]}>
+                                    onPress={() => toggle(door)}
+                                >
+                                    <Text
+                                        style={[
+                                            styles.doorText,
+                                            on && styles.doorTextOn,
+                                        ]}
+                                    >
                                         {door}/{doors.length}
                                     </Text>
                                 </TouchableOpacity>
@@ -420,13 +595,22 @@ function ReprintDoors({
             )}
 
             <TouchableOpacity
-                style={[styles.confirmBtn, (selected.size === 0 || reprint.isPending) && styles.confirmBtnDisabled]}
+                style={[
+                    styles.confirmBtn,
+                    (selected.size === 0 || reprint.isPending) &&
+                        styles.confirmBtnDisabled,
+                ]}
                 activeOpacity={0.8}
                 disabled={selected.size === 0 || reprint.isPending}
-                onPress={() => reprint.mutate()}>
-                {reprint.isPending ?
+                onPress={() => reprint.mutate()}
+            >
+                {reprint.isPending ? (
                     <ActivityIndicator size="small" color="#fff" />
-                :   <Text style={styles.confirmBtnText}>{t("reprint.confirm", { count: selected.size })}</Text>}
+                ) : (
+                    <Text style={styles.confirmBtnText}>
+                        {t("reprint.confirm", { count: selected.size })}
+                    </Text>
+                )}
             </TouchableOpacity>
         </>
     );

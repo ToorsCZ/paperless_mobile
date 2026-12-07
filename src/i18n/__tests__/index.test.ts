@@ -35,7 +35,9 @@ describe("i18n", () => {
 
     it("setLanguage persists the choice to AsyncStorage", async () => {
         await i18n.setLanguage("en");
-        expect(await AsyncStorage.getItem("paperless_mobile_language")).toBe("en");
+        expect(await AsyncStorage.getItem("paperless_mobile_language")).toBe(
+            "en",
+        );
     });
 
     it("loadPersistedLanguage restores a previously saved choice", async () => {
@@ -81,18 +83,30 @@ describe("i18n", () => {
     });
 
     it("interpolates params the same way in every language", async () => {
-        expect(i18n.t("search.resultOrder", { code: "12345" })).toBe("Zakázka 12345");
+        expect(i18n.t("search.resultOrder", { code: "12345" })).toBe(
+            "Zakázka 12345",
+        );
         await i18n.setLanguage("en");
-        expect(i18n.t("search.resultOrder", { code: "12345" })).toBe("Order 12345");
+        expect(i18n.t("search.resultOrder", { code: "12345" })).toBe(
+            "Order 12345",
+        );
         await i18n.setLanguage("uk");
-        expect(i18n.t("search.resultOrder", { code: "12345" })).toBe("Замовлення 12345");
+        expect(i18n.t("search.resultOrder", { code: "12345" })).toBe(
+            "Замовлення 12345",
+        );
     });
 
     it("falls back to the key itself for a completely unknown key with no defaultValue", () => {
-        expect(i18n.t("this.key.does.not.exist")).toBe("this.key.does.not.exist");
+        expect(i18n.t("this.key.does.not.exist")).toBe(
+            "this.key.does.not.exist",
+        );
     });
 
     it("uses defaultValue when provided for an unknown key", () => {
-        expect(i18n.t("this.key.does.not.exist", { defaultValue: "Fallback text" })).toBe("Fallback text");
+        expect(
+            i18n.t("this.key.does.not.exist", {
+                defaultValue: "Fallback text",
+            }),
+        ).toBe("Fallback text");
     });
 });

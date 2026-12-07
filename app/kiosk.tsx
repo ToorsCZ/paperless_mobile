@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+    View,
+    StyleSheet,
+    FlatList,
+    TouchableOpacity,
+    ActivityIndicator,
+} from "react-native";
 import { Text, Portal, Modal, Divider, Snackbar } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -44,7 +50,10 @@ function pendingKey(u: OrderUpdatePayload): string {
 // present — needed because an entry can arrive from two independent
 // sources (the live socket push and the completion-queue backlog fetch)
 // for the same order/cycle.
-function upsertPending(prev: OrderUpdatePayload[], incoming: OrderUpdatePayload[]): OrderUpdatePayload[] {
+function upsertPending(
+    prev: OrderUpdatePayload[],
+    incoming: OrderUpdatePayload[],
+): OrderUpdatePayload[] {
     const seen = new Set(prev.map(pendingKey));
     const merged = [...prev];
     for (const item of incoming) {
@@ -57,18 +66,44 @@ function upsertPending(prev: OrderUpdatePayload[], incoming: OrderUpdatePayload[
     return merged;
 }
 
-function removePending(prev: OrderUpdatePayload[], orderId: string, cycleIndex: number): OrderUpdatePayload[] {
-    return prev.filter((p) => !(p.order._id === orderId && p.cycleIndex === cycleIndex));
+function removePending(
+    prev: OrderUpdatePayload[],
+    orderId: string,
+    cycleIndex: number,
+): OrderUpdatePayload[] {
+    return prev.filter(
+        (p) => !(p.order._id === orderId && p.cycleIndex === cycleIndex),
+    );
 }
 
-type CompletionStatus = "complete" | "complete_with_changes" | "missing_product" | "shipped_incomplete";
+type CompletionStatus =
+    | "complete"
+    | "complete_with_changes"
+    | "missing_product"
+    | "shipped_incomplete";
 type KioskMode = "completion" | "status";
 
-const STATUS_OPTIONS: { value: CompletionStatus; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-    { value: "complete", label: "kiosk.statusComplete", icon: "checkmark-circle" },
-    { value: "complete_with_changes", label: "kiosk.statusCompleteWithChanges", icon: "sync-outline" },
+const STATUS_OPTIONS: {
+    value: CompletionStatus;
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+    {
+        value: "complete",
+        label: "kiosk.statusComplete",
+        icon: "checkmark-circle",
+    },
+    {
+        value: "complete_with_changes",
+        label: "kiosk.statusCompleteWithChanges",
+        icon: "sync-outline",
+    },
     { value: "missing_product", label: "kiosk.statusMissing", icon: "time" },
-    { value: "shipped_incomplete", label: "kiosk.statusIncomplete", icon: "alert-circle" },
+    {
+        value: "shipped_incomplete",
+        label: "kiosk.statusIncomplete",
+        icon: "alert-circle",
+    },
 ];
 
 export default function KioskScreen() {
@@ -79,7 +114,9 @@ export default function KioskScreen() {
     // FINISHED events for FORCED_FINISH_WORKPLACES land here (via the listener
     // below) so they survive the mode/selection switch and reach the
     // CompletionKiosk even though it mounts after the event was emitted.
-    const [forcedFinishes, setForcedFinishes] = useState<OrderUpdatePayload[]>([]);
+    const [forcedFinishes, setForcedFinishes] = useState<OrderUpdatePayload[]>(
+        [],
+    );
 
     // Completion mode filters FINISHED events, which only ever carry
     // order.workplace (a work-TYPE string like "Hardware") — never a
@@ -155,7 +192,10 @@ export default function KioskScreen() {
     if (!mode) {
         return (
             <View style={styles.container}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+                <TouchableOpacity
+                    onPress={() => router.back()}
+                    style={styles.backBtn}
+                >
                     <Ionicons name="arrow-back" size={22} color="#ff5100" />
                     <Text style={styles.backBtnText}>{t("kiosk.back")}</Text>
                 </TouchableOpacity>
@@ -171,15 +211,36 @@ export default function KioskScreen() {
                             // to pick a specific work-TYPE.
                             setMode("completion");
                             setSelection(ANY_WORKPLACE);
-                        }}>
-                        <Ionicons name="checkmark-done-circle-outline" size={40} color="#ff5100" />
-                        <Text style={styles.modeCardTitle}>{t("kiosk.modeCompletion")}</Text>
-                        <Text style={styles.modeCardHint}>{t("kiosk.modeCompletionHint")}</Text>
+                        }}
+                    >
+                        <Ionicons
+                            name="checkmark-done-circle-outline"
+                            size={40}
+                            color="#ff5100"
+                        />
+                        <Text style={styles.modeCardTitle}>
+                            {t("kiosk.modeCompletion")}
+                        </Text>
+                        <Text style={styles.modeCardHint}>
+                            {t("kiosk.modeCompletionHint")}
+                        </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.modeCard} activeOpacity={0.7} onPress={() => setMode("status")}>
-                        <Ionicons name="grid-outline" size={40} color="#ff5100" />
-                        <Text style={styles.modeCardTitle}>{t("kiosk.modeStatus")}</Text>
-                        <Text style={styles.modeCardHint}>{t("kiosk.modeStatusHint")}</Text>
+                    <TouchableOpacity
+                        style={styles.modeCard}
+                        activeOpacity={0.7}
+                        onPress={() => setMode("status")}
+                    >
+                        <Ionicons
+                            name="grid-outline"
+                            size={40}
+                            color="#ff5100"
+                        />
+                        <Text style={styles.modeCardTitle}>
+                            {t("kiosk.modeStatus")}
+                        </Text>
+                        <Text style={styles.modeCardHint}>
+                            {t("kiosk.modeStatusHint")}
+                        </Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -191,29 +252,41 @@ export default function KioskScreen() {
         const isCompletion = mode === "completion";
         const loading = isCompletion ? workplacesLoading : workstationsLoading;
         const refetch = isCompletion ? refetchWorkplaces : refetchWorkstations;
-        const items: { key: string; label: string }[] =
-            isCompletion ?
-                (workplaces ?? []).map((w) => ({ key: w, label: w }))
-            :   (workstations ?? []).map((w) => ({ key: String(w.id), label: w.name }));
+        const items: { key: string; label: string }[] = isCompletion
+            ? (workplaces ?? []).map((w) => ({ key: w, label: w }))
+            : (workstations ?? []).map((w) => ({
+                  key: String(w.id),
+                  label: w.name,
+              }));
 
         return (
             <View style={styles.container}>
-                <TouchableOpacity onPress={() => setMode(null)} style={styles.backBtn}>
+                <TouchableOpacity
+                    onPress={() => setMode(null)}
+                    style={styles.backBtn}
+                >
                     <Ionicons name="arrow-back" size={22} color="#ff5100" />
-                    <Text style={styles.backBtnText}>{t("kiosk.changeMode")}</Text>
+                    <Text style={styles.backBtnText}>
+                        {t("kiosk.changeMode")}
+                    </Text>
                 </TouchableOpacity>
                 <Text variant="headlineSmall" style={styles.pickerTitle}>
-                    {isCompletion ? t("kiosk.pickWorkplace") : t("kiosk.pickWorkstation")}
+                    {isCompletion
+                        ? t("kiosk.pickWorkplace")
+                        : t("kiosk.pickWorkstation")}
                 </Text>
-                {loading ?
+                {loading ? (
                     <ActivityIndicator size="large" style={{ marginTop: 40 }} />
-                : items.length === 0 ?
+                ) : items.length === 0 ? (
                     <View style={styles.center}>
                         <Text variant="bodyMedium" style={{ color: "#909090" }}>
-                            {isCompletion ? t("kiosk.noWorkplaces") : t("kiosk.noWorkstations")}
+                            {isCompletion
+                                ? t("kiosk.noWorkplaces")
+                                : t("kiosk.noWorkstations")}
                         </Text>
                     </View>
-                :   <FlatList
+                ) : (
+                    <FlatList
                         data={items}
                         keyExtractor={(item) => item.key}
                         contentContainerStyle={styles.list}
@@ -223,26 +296,35 @@ export default function KioskScreen() {
                             <TouchableOpacity
                                 style={styles.workstationCard}
                                 activeOpacity={0.7}
-                                onPress={() => setSelection(item.label)}>
-                                <Text style={styles.workstationCardText}>{item.label}</Text>
-                                <Ionicons name="chevron-forward" size={22} color="#ccc" />
+                                onPress={() => setSelection(item.label)}
+                            >
+                                <Text style={styles.workstationCardText}>
+                                    {item.label}
+                                </Text>
+                                <Ionicons
+                                    name="chevron-forward"
+                                    size={22}
+                                    color="#ccc"
+                                />
                             </TouchableOpacity>
                         )}
                     />
-                }
+                )}
             </View>
         );
     }
 
     // ── 3. the actual kiosk ──────────────────────────────────────────────────
-    return mode === "completion" ?
-            <CompletionKiosk
-                workstation={selection}
-                forcedFinishes={forcedFinishes}
-                onForcedFinishesDrained={drainForcedFinishes}
-                onChangeWorkstation={reset}
-            />
-        :   <StatusKiosk workstation={selection} onChangeWorkstation={reset} />;
+    return mode === "completion" ? (
+        <CompletionKiosk
+            workstation={selection}
+            forcedFinishes={forcedFinishes}
+            onForcedFinishesDrained={drainForcedFinishes}
+            onChangeWorkstation={reset}
+        />
+    ) : (
+        <StatusKiosk workstation={selection} onChangeWorkstation={reset} />
+    );
 }
 
 // ============================================================================
@@ -268,8 +350,11 @@ function CompletionKiosk({
     // Which entry of the queue is currently being viewed — lets the worker
     // browse with Prev/Next instead of only ever seeing the oldest one.
     const [viewIndex, setViewIndex] = useState(0);
-    const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null);
-    const [selectedStatus, setSelectedStatus] = useState<CompletionStatus | null>(null);
+    const [selectedEmployee, setSelectedEmployee] = useState<string | null>(
+        null,
+    );
+    const [selectedStatus, setSelectedStatus] =
+        useState<CompletionStatus | null>(null);
     const [connected, setConnected] = useState(socket.connected);
     const [snackbar, setSnackbar] = useState({ visible: false, message: "" });
 
@@ -277,7 +362,8 @@ function CompletionKiosk({
     // entry ahead of viewIndex is removed (completed, or completed on
     // another tablet), whatever shifted into this slot is shown next,
     // instead of always jumping back to the first entry.
-    const safeIndex = pending.length === 0 ? 0 : Math.min(viewIndex, pending.length - 1);
+    const safeIndex =
+        pending.length === 0 ? 0 : Math.min(viewIndex, pending.length - 1);
     const current = pending[safeIndex] ?? null;
     // Socket listeners below are registered once (empty deps, like the
     // existing workstationRef pattern) so they need a ref to read the
@@ -291,7 +377,10 @@ function CompletionKiosk({
     // back here before our own request's response does, this ref lets
     // onOrderCompleted recognize "that's the thing I'm submitting myself"
     // and skip the "completed elsewhere" snackbar for it.
-    const submittingRef = useRef<{ orderId: string; cycleIndex: number } | null>(null);
+    const submittingRef = useRef<{
+        orderId: string;
+        cycleIndex: number;
+    } | null>(null);
 
     const { data: employees } = useEmployees();
 
@@ -299,7 +388,8 @@ function CompletionKiosk({
     // fetched on mount so a tablet opening kiosk mode picks up anything
     // that finished while no tablet had it open, not just what arrives
     // live afterwards. Also gives us a manual refresh button for free.
-    const workplaceParam = workstation !== ANY_WORKPLACE ? workstation : undefined;
+    const workplaceParam =
+        workstation !== ANY_WORKPLACE ? workstation : undefined;
     const {
         data: queueData,
         refetch: refetchQueue,
@@ -307,9 +397,12 @@ function CompletionKiosk({
     } = useQuery<OrderUpdatePayload[]>({
         queryKey: ["completion-queue", workplaceParam],
         queryFn: async () => {
-            const response = await apiClient.get("/workstations/completion-queue", {
-                params: workplaceParam ? { workplace: workplaceParam } : {},
-            });
+            const response = await apiClient.get(
+                "/workstations/completion-queue",
+                {
+                    params: workplaceParam ? { workplace: workplaceParam } : {},
+                },
+            );
             return response.data;
         },
     });
@@ -345,16 +438,29 @@ function CompletionKiosk({
     // the same multi-cycle order isn't affected — applies to every
     // workstation, not just Motor, since Hardware batches can span cycles too.
     useEffect(() => {
-        const onOrderCompleted = ({ orderId, cycleIndex }: { orderId: string; cycleIndex?: number }) => {
+        const onOrderCompleted = ({
+            orderId,
+            cycleIndex,
+        }: {
+            orderId: string;
+            cycleIndex?: number;
+        }) => {
             setPending((prev) => {
-                const idx = prev.findIndex((p) => p.order._id === orderId && p.cycleIndex === cycleIndex);
+                const idx = prev.findIndex(
+                    (p) =>
+                        p.order._id === orderId && p.cycleIndex === cycleIndex,
+                );
                 if (idx === -1) return prev;
                 const isOwnSubmission =
-                    submittingRef.current?.orderId === orderId && submittingRef.current?.cycleIndex === cycleIndex;
+                    submittingRef.current?.orderId === orderId &&
+                    submittingRef.current?.cycleIndex === cycleIndex;
                 if (idx === viewIndexRef.current && !isOwnSubmission) {
                     setSelectedEmployee(null);
                     setSelectedStatus(null);
-                    setSnackbar({ visible: true, message: t("kiosk.completedElsewhere") });
+                    setSnackbar({
+                        visible: true,
+                        message: t("kiosk.completedElsewhere"),
+                    });
                 }
                 return prev.filter((_, i) => i !== idx);
             });
@@ -405,7 +511,9 @@ function CompletionKiosk({
         onSuccess: (result) => {
             if (!result) return;
             const { data, item } = result;
-            setPending((prev) => removePending(prev, item.order._id, item.cycleIndex));
+            setPending((prev) =>
+                removePending(prev, item.order._id, item.cycleIndex),
+            );
             setSelectedEmployee(null);
             setSelectedStatus(null);
 
@@ -414,16 +522,34 @@ function CompletionKiosk({
             // report here than "queued" or "couldn't even queue it".
             if (data?.toors) {
                 if (data.toors.queued) {
-                    setSnackbar({ visible: true, message: t("kiosk.toorsQueued") });
+                    setSnackbar({
+                        visible: true,
+                        message: t("kiosk.toorsQueued"),
+                    });
                 } else if (data.toors.error) {
                     setSnackbar({
                         visible: true,
-                        message: t("kiosk.toorsError", { error: data.toors.error }),
+                        message: t("kiosk.toorsError", {
+                            error: data.toors.error,
+                        }),
                     });
                 }
             }
         },
-        onError: () => {
+        onError: (error: any, item) => {
+            // 409: another tablet already completed this cycle — drop it here too.
+            if (error?.response?.status === 409) {
+                setPending((prev) =>
+                    removePending(prev, item.order._id, item.cycleIndex),
+                );
+                setSelectedEmployee(null);
+                setSelectedStatus(null);
+                setSnackbar({
+                    visible: true,
+                    message: t("kiosk.completedElsewhere"),
+                });
+                return;
+            }
             setSnackbar({ visible: true, message: t("kiosk.submitError") });
         },
     });
@@ -465,33 +591,66 @@ function CompletionKiosk({
             });
         },
         onError: () => {
-            setSnackbar({ visible: true, message: t("kiosk.openDocumentError") });
+            setSnackbar({
+                visible: true,
+                message: t("kiosk.openDocumentError"),
+            });
         },
     });
 
     return (
         <View style={styles.container}>
             <View style={styles.idleHeader}>
-                <TouchableOpacity onPress={onChangeWorkstation} style={styles.backBtn}>
-                    <Ionicons name="swap-horizontal" size={20} color="#ff5100" />
-                    <Text style={styles.backBtnText}>{t("kiosk.changeWorkstation")}</Text>
+                <TouchableOpacity
+                    onPress={onChangeWorkstation}
+                    style={styles.backBtn}
+                >
+                    <Ionicons
+                        name="swap-horizontal"
+                        size={20}
+                        color="#ff5100"
+                    />
+                    <Text style={styles.backBtnText}>
+                        {t("kiosk.changeWorkstation")}
+                    </Text>
                 </TouchableOpacity>
                 <View style={styles.connectionBadge}>
-                    <View style={[styles.dot, { backgroundColor: connected ? "#2e7d32" : "#c62828" }]} />
+                    <View
+                        style={[
+                            styles.dot,
+                            {
+                                backgroundColor: connected
+                                    ? "#2e7d32"
+                                    : "#c62828",
+                            },
+                        ]}
+                    />
                     <Text style={styles.connectionText}>
-                        {connected ? t("kiosk.connected") : t("kiosk.disconnected")}
+                        {connected
+                            ? t("kiosk.connected")
+                            : t("kiosk.disconnected")}
                     </Text>
                 </View>
-                <TouchableOpacity onPress={() => refetchQueue()} disabled={isRefetchingQueue} style={{ padding: 4 }}>
-                    {isRefetchingQueue ?
+                <TouchableOpacity
+                    onPress={() => refetchQueue()}
+                    disabled={isRefetchingQueue}
+                    style={{ padding: 4 }}
+                >
+                    {isRefetchingQueue ? (
                         <ActivityIndicator size="small" color="#ff5100" />
-                    :   <Ionicons name="refresh" size={20} color="#ff5100" />}
+                    ) : (
+                        <Ionicons name="refresh" size={20} color="#ff5100" />
+                    )}
                 </TouchableOpacity>
                 <LanguageSwitcher />
             </View>
 
             <View style={styles.idleBody}>
-                <Ionicons name="checkmark-done-circle-outline" size={72} color="#e0e0e0" />
+                <Ionicons
+                    name="checkmark-done-circle-outline"
+                    size={72}
+                    color="#e0e0e0"
+                />
                 <Text variant="headlineMedium" style={styles.idleWorkstation}>
                     {workstation !== ANY_WORKPLACE ? workstation : null}
                 </Text>
@@ -501,14 +660,30 @@ function CompletionKiosk({
             </View>
 
             <Portal>
-                <Modal visible={!!current} dismissable={false} contentContainerStyle={styles.modal}>
+                <Modal
+                    visible={!!current}
+                    dismissable={false}
+                    contentContainerStyle={styles.modal}
+                >
                     {current && (
                         <>
-                            <TouchableOpacity onPress={onChangeWorkstation} style={styles.modalBackBtn}>
-                                <Ionicons name="arrow-back" size={18} color="#909090" />
-                                <Text style={styles.modalBackBtnText}>{t("kiosk.changeWorkstation")}</Text>
+                            <TouchableOpacity
+                                onPress={onChangeWorkstation}
+                                style={styles.modalBackBtn}
+                            >
+                                <Ionicons
+                                    name="arrow-back"
+                                    size={18}
+                                    color="#909090"
+                                />
+                                <Text style={styles.modalBackBtnText}>
+                                    {t("kiosk.changeWorkstation")}
+                                </Text>
                             </TouchableOpacity>
-                            <Text variant="titleLarge" style={{ marginBottom: 4 }}>
+                            <Text
+                                variant="titleLarge"
+                                style={{ marginBottom: 4 }}
+                            >
                                 {t("kiosk.orderFinished")}
                             </Text>
                             <Text variant="bodyMedium" style={styles.orderMeta}>
@@ -526,23 +701,39 @@ function CompletionKiosk({
                                 })}
                             </Text>
                             <Text variant="bodyMedium" style={styles.orderMeta}>
-                                {current.order.customerDesc} — {current.order.productDesc}
+                                {current.order.customerDesc} —{" "}
+                                {current.order.productDesc}
                             </Text>
 
                             <TouchableOpacity
                                 style={styles.openDocBtn}
                                 activeOpacity={0.7}
                                 disabled={openDocument.isPending}
-                                onPress={() => openDocument.mutate()}>
-                                {openDocument.isPending ?
-                                    <ActivityIndicator size="small" color="#ff5100" />
-                                :   <Ionicons name="document-text-outline" size={18} color="#ff5100" />}
-                                <Text style={styles.openDocBtnText}>{t("kiosk.openDocument")}</Text>
+                                onPress={() => openDocument.mutate()}
+                            >
+                                {openDocument.isPending ? (
+                                    <ActivityIndicator
+                                        size="small"
+                                        color="#ff5100"
+                                    />
+                                ) : (
+                                    <Ionicons
+                                        name="document-text-outline"
+                                        size={18}
+                                        color="#ff5100"
+                                    />
+                                )}
+                                <Text style={styles.openDocBtnText}>
+                                    {t("kiosk.openDocument")}
+                                </Text>
                             </TouchableOpacity>
 
                             <Divider style={{ marginVertical: 16 }} />
 
-                            <Text variant="labelLarge" style={styles.sectionLabel}>
+                            <Text
+                                variant="labelLarge"
+                                style={styles.sectionLabel}
+                            >
                                 {t("kiosk.whoFinished")}
                             </Text>
                             <EmployeePicker
@@ -551,7 +742,10 @@ function CompletionKiosk({
                                 onSelect={setSelectedEmployee}
                             />
 
-                            <Text variant="labelLarge" style={[styles.sectionLabel, { marginTop: 16 }]}>
+                            <Text
+                                variant="labelLarge"
+                                style={[styles.sectionLabel, { marginTop: 16 }]}
+                            >
                                 {t("kiosk.status")}
                             </Text>
                             {STATUS_OPTIONS.map((opt) => (
@@ -559,20 +753,28 @@ function CompletionKiosk({
                                     key={opt.value}
                                     style={[
                                         styles.statusOption,
-                                        selectedStatus === opt.value && styles.statusOptionSelected,
+                                        selectedStatus === opt.value &&
+                                            styles.statusOptionSelected,
                                     ]}
                                     activeOpacity={0.7}
-                                    onPress={() => setSelectedStatus(opt.value)}>
+                                    onPress={() => setSelectedStatus(opt.value)}
+                                >
                                     <Ionicons
                                         name={opt.icon}
                                         size={22}
-                                        color={selectedStatus === opt.value ? "#ff5100" : "#909090"}
+                                        color={
+                                            selectedStatus === opt.value
+                                                ? "#ff5100"
+                                                : "#909090"
+                                        }
                                     />
                                     <Text
                                         style={[
                                             styles.statusOptionText,
-                                            selectedStatus === opt.value && styles.statusOptionTextSelected,
-                                        ]}>
+                                            selectedStatus === opt.value &&
+                                                styles.statusOptionTextSelected,
+                                        ]}
+                                    >
                                         {t(opt.label)}
                                     </Text>
                                 </TouchableOpacity>
@@ -581,48 +783,88 @@ function CompletionKiosk({
                             <TouchableOpacity
                                 style={[
                                     styles.confirmBtn,
-                                    (!selectedEmployee || !selectedStatus || submitCompletion.isPending) &&
+                                    (!selectedEmployee ||
+                                        !selectedStatus ||
+                                        submitCompletion.isPending) &&
                                         styles.confirmBtnDisabled,
                                 ]}
                                 activeOpacity={0.8}
-                                disabled={!selectedEmployee || !selectedStatus || submitCompletion.isPending}
-                                onPress={() => submitCompletion.mutate(current)}>
-                                {submitCompletion.isPending ?
-                                    <ActivityIndicator size="small" color="#fff" />
-                                :   <Text style={styles.confirmBtnText}>{t("kiosk.confirm")}</Text>}
+                                disabled={
+                                    !selectedEmployee ||
+                                    !selectedStatus ||
+                                    submitCompletion.isPending
+                                }
+                                onPress={() => submitCompletion.mutate(current)}
+                            >
+                                {submitCompletion.isPending ? (
+                                    <ActivityIndicator
+                                        size="small"
+                                        color="#fff"
+                                    />
+                                ) : (
+                                    <Text style={styles.confirmBtnText}>
+                                        {t("kiosk.confirm")}
+                                    </Text>
+                                )}
                             </TouchableOpacity>
 
                             {pending.length > 1 && (
                                 <View style={styles.queueNav}>
                                     <TouchableOpacity
                                         onPress={() => {
-                                            setViewIndex((i) => Math.max(0, i - 1));
+                                            setViewIndex((i) =>
+                                                Math.max(0, i - 1),
+                                            );
                                             setSelectedEmployee(null);
                                             setSelectedStatus(null);
                                         }}
-                                        disabled={safeIndex === 0 || submitCompletion.isPending}
-                                        style={styles.queueNavBtn}>
+                                        disabled={
+                                            safeIndex === 0 ||
+                                            submitCompletion.isPending
+                                        }
+                                        style={styles.queueNavBtn}
+                                    >
                                         <Ionicons
                                             name="chevron-back"
                                             size={22}
-                                            color={safeIndex === 0 ? "#ccc" : "#ff5100"}
+                                            color={
+                                                safeIndex === 0
+                                                    ? "#ccc"
+                                                    : "#ff5100"
+                                            }
                                         />
                                     </TouchableOpacity>
                                     <Text style={styles.queueNavText}>
-                                        {t("kiosk.queuePosition", { index: safeIndex + 1, total: pending.length })}
+                                        {t("kiosk.queuePosition", {
+                                            index: safeIndex + 1,
+                                            total: pending.length,
+                                        })}
                                     </Text>
                                     <TouchableOpacity
                                         onPress={() => {
-                                            setViewIndex((i) => Math.min(pending.length - 1, i + 1));
+                                            setViewIndex((i) =>
+                                                Math.min(
+                                                    pending.length - 1,
+                                                    i + 1,
+                                                ),
+                                            );
                                             setSelectedEmployee(null);
                                             setSelectedStatus(null);
                                         }}
-                                        disabled={safeIndex === pending.length - 1 || submitCompletion.isPending}
-                                        style={styles.queueNavBtn}>
+                                        disabled={
+                                            safeIndex === pending.length - 1 ||
+                                            submitCompletion.isPending
+                                        }
+                                        style={styles.queueNavBtn}
+                                    >
                                         <Ionicons
                                             name="chevron-forward"
                                             size={22}
-                                            color={safeIndex === pending.length - 1 ? "#ccc" : "#ff5100"}
+                                            color={
+                                                safeIndex === pending.length - 1
+                                                    ? "#ccc"
+                                                    : "#ff5100"
+                                            }
                                         />
                                     </TouchableOpacity>
                                 </View>
@@ -632,7 +874,10 @@ function CompletionKiosk({
                 </Modal>
             </Portal>
 
-            <Snackbar visible={snackbar.visible} onDismiss={() => setSnackbar({ ...snackbar, visible: false })}>
+            <Snackbar
+                visible={snackbar.visible}
+                onDismiss={() => setSnackbar({ ...snackbar, visible: false })}
+            >
                 {snackbar.message}
             </Snackbar>
         </View>
@@ -645,7 +890,13 @@ function CompletionKiosk({
 // tap-to-open. Intended for any non-final workstation in the line.
 // ============================================================================
 
-function StatusKiosk({ workstation, onChangeWorkstation }: { workstation: string; onChangeWorkstation: () => void }) {
+function StatusKiosk({
+    workstation,
+    onChangeWorkstation,
+}: {
+    workstation: string;
+    onChangeWorkstation: () => void;
+}) {
     const router = useRouter();
     const [connected, setConnected] = useState(socket.connected);
     const [snackbar, setSnackbar] = useState({ visible: false, message: "" });
@@ -714,21 +965,44 @@ function StatusKiosk({ workstation, onChangeWorkstation }: { workstation: string
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("search.errorPrefix", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("search.errorPrefix", { msg }),
+            });
         },
     });
 
     return (
         <View style={styles.container}>
             <View style={styles.idleHeader}>
-                <TouchableOpacity onPress={onChangeWorkstation} style={styles.backBtn}>
-                    <Ionicons name="swap-horizontal" size={20} color="#ff5100" />
-                    <Text style={styles.backBtnText}>{t("kiosk.changeWorkstation")}</Text>
+                <TouchableOpacity
+                    onPress={onChangeWorkstation}
+                    style={styles.backBtn}
+                >
+                    <Ionicons
+                        name="swap-horizontal"
+                        size={20}
+                        color="#ff5100"
+                    />
+                    <Text style={styles.backBtnText}>
+                        {t("kiosk.changeWorkstation")}
+                    </Text>
                 </TouchableOpacity>
                 <View style={styles.connectionBadge}>
-                    <View style={[styles.dot, { backgroundColor: connected ? "#2e7d32" : "#c62828" }]} />
+                    <View
+                        style={[
+                            styles.dot,
+                            {
+                                backgroundColor: connected
+                                    ? "#2e7d32"
+                                    : "#c62828",
+                            },
+                        ]}
+                    />
                     <Text style={styles.connectionText}>
-                        {connected ? t("kiosk.connected") : t("kiosk.disconnected")}
+                        {connected
+                            ? t("kiosk.connected")
+                            : t("kiosk.disconnected")}
                     </Text>
                 </View>
                 <LanguageSwitcher />
@@ -739,24 +1013,34 @@ function StatusKiosk({ workstation, onChangeWorkstation }: { workstation: string
                     {workstation}
                 </Text>
 
-                {current?.current_order_data ?
+                {current?.current_order_data ? (
                     <TouchableOpacity
                         style={styles.statusCard}
                         activeOpacity={0.8}
                         disabled={openOrder.isPending}
-                        onPress={() => openOrder.mutate()}>
+                        onPress={() => openOrder.mutate()}
+                    >
                         <View style={styles.statusCardHeader}>
                             <View>
                                 <Text variant="bodySmall" style={styles.label}>
                                     {t("workstations.label.productOrder")}
                                 </Text>
-                                <Text variant="titleLarge" style={{ fontWeight: "bold" }}>
+                                <Text
+                                    variant="titleLarge"
+                                    style={{ fontWeight: "bold" }}
+                                >
                                     {current.current_order_data.productOrder}
                                 </Text>
                             </View>
-                            {openOrder.isPending ?
+                            {openOrder.isPending ? (
                                 <ActivityIndicator size="small" />
-                            :   <Ionicons name="open-outline" size={26} color="#ff5100" />}
+                            ) : (
+                                <Ionicons
+                                    name="open-outline"
+                                    size={26}
+                                    color="#ff5100"
+                                />
+                            )}
                         </View>
                         <Text variant="bodyLarge" style={styles.orderMeta}>
                             {current.current_order_data.customerDesc}
@@ -766,15 +1050,25 @@ function StatusKiosk({ workstation, onChangeWorkstation }: { workstation: string
                         </Text>
                         <Divider style={{ marginVertical: 12 }} />
                         <View style={styles.statusCardRow}>
-                            <Text style={styles.label}>{t("workstations.label.project")}</Text>
-                            <Text style={styles.value}>{current.current_order_data.projectNumber}</Text>
+                            <Text style={styles.label}>
+                                {t("workstations.label.project")}
+                            </Text>
+                            <Text style={styles.value}>
+                                {current.current_order_data.projectNumber}
+                            </Text>
                         </View>
                         <View style={styles.statusCardRow}>
-                            <Text style={styles.label}>{t("workstations.label.position")}</Text>
-                            <Text style={styles.value}>{current.current_order_data.position}</Text>
+                            <Text style={styles.label}>
+                                {t("workstations.label.position")}
+                            </Text>
+                            <Text style={styles.value}>
+                                {current.current_order_data.position}
+                            </Text>
                         </View>
                         <View style={styles.statusCardRow}>
-                            <Text style={styles.label}>{t("workstations.label.cycle")}</Text>
+                            <Text style={styles.label}>
+                                {t("workstations.label.cycle")}
+                            </Text>
                             <Text style={styles.value}>
                                 {t("workstations.cycleValue", {
                                     current: current.cycle_index ?? 1,
@@ -782,18 +1076,28 @@ function StatusKiosk({ workstation, onChangeWorkstation }: { workstation: string
                                 })}
                             </Text>
                         </View>
-                        <Text style={styles.tapHint}>{t("kiosk.tapToOpen")}</Text>
+                        <Text style={styles.tapHint}>
+                            {t("kiosk.tapToOpen")}
+                        </Text>
                     </TouchableOpacity>
-                :   <View style={styles.idleBody}>
-                        <Ionicons name="cube-outline" size={72} color="#e0e0e0" />
+                ) : (
+                    <View style={styles.idleBody}>
+                        <Ionicons
+                            name="cube-outline"
+                            size={72}
+                            color="#e0e0e0"
+                        />
                         <Text variant="bodyLarge" style={styles.idleHint}>
                             {t("workstations.noOrder")}
                         </Text>
                     </View>
-                }
+                )}
             </View>
 
-            <Snackbar visible={snackbar.visible} onDismiss={() => setSnackbar({ ...snackbar, visible: false })}>
+            <Snackbar
+                visible={snackbar.visible}
+                onDismiss={() => setSnackbar({ ...snackbar, visible: false })}
+            >
                 {snackbar.message}
             </Snackbar>
         </View>
@@ -828,15 +1132,29 @@ const styles = StyleSheet.create({
         padding: 24,
         alignItems: "center",
     },
-    modeCardTitle: { fontSize: 17, fontWeight: "bold", marginTop: 12, textAlign: "center" },
-    modeCardHint: { fontSize: 13, color: "#909090", marginTop: 6, textAlign: "center" },
+    modeCardTitle: {
+        fontSize: 17,
+        fontWeight: "bold",
+        marginTop: 12,
+        textAlign: "center",
+    },
+    modeCardHint: {
+        fontSize: 13,
+        color: "#909090",
+        marginTop: 6,
+        textAlign: "center",
+    },
     idleHeader: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
         paddingHorizontal: 4,
     },
-    connectionBadge: { flexDirection: "row", alignItems: "center", marginRight: 16 },
+    connectionBadge: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginRight: 16,
+    },
     dot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
     connectionText: { fontSize: 13, color: "#909090" },
     idleBody: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -850,11 +1168,25 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         padding: 20,
     },
-    statusCardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-    statusCardRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
+    statusCardHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    statusCardRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginBottom: 6,
+    },
     label: { color: "#909090", fontSize: 14 },
     value: { fontSize: 14, fontWeight: "600" },
-    tapHint: { textAlign: "center", color: "#ff5100", marginTop: 12, fontSize: 13, fontWeight: "600" },
+    tapHint: {
+        textAlign: "center",
+        color: "#ff5100",
+        marginTop: 12,
+        fontSize: 13,
+        fontWeight: "600",
+    },
     modal: {
         backgroundColor: "#fff",
         marginHorizontal: 24,
@@ -886,7 +1218,10 @@ const styles = StyleSheet.create({
         padding: 14,
         marginBottom: 8,
     },
-    statusOptionSelected: { borderColor: "#ff5100", backgroundColor: "#ffefe6" },
+    statusOptionSelected: {
+        borderColor: "#ff5100",
+        backgroundColor: "#ffefe6",
+    },
     statusOptionText: { marginLeft: 12, fontSize: 15, color: "#333" },
     statusOptionTextSelected: { color: "#ff5100", fontWeight: "600" },
     confirmBtn: {
@@ -898,7 +1233,11 @@ const styles = StyleSheet.create({
     },
     confirmBtnDisabled: { backgroundColor: "#f0c4a8" },
     confirmBtnText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
-    modalBackBtn: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
+    modalBackBtn: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginBottom: 12,
+    },
     modalBackBtnText: { color: "#909090", fontWeight: "600", marginLeft: 6 },
     queueNav: {
         flexDirection: "row",
@@ -908,5 +1247,10 @@ const styles = StyleSheet.create({
         marginTop: 16,
     },
     queueNavBtn: { padding: 8 },
-    queueNavText: { color: "#909090", fontSize: 13, minWidth: 80, textAlign: "center" },
+    queueNavText: {
+        color: "#909090",
+        fontSize: 13,
+        minWidth: 80,
+        textAlign: "center",
+    },
 });

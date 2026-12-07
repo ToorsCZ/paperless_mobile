@@ -18,7 +18,10 @@ describe("connectivity store", () => {
     });
 
     it("starts out reachable and not retrying", () => {
-        expect(connectivity.getSnapshot()).toEqual({ isReachable: true, retrying: false });
+        expect(connectivity.getSnapshot()).toEqual({
+            isReachable: true,
+            retrying: false,
+        });
     });
 
     it("reportRestFailure marks unreachable and notifies subscribers", () => {
@@ -83,7 +86,9 @@ describe("connectivity store", () => {
     });
 
     it("retryNow stays unreachable when the health check itself fails", async () => {
-        (global.fetch as jest.Mock).mockRejectedValue(new Error("network fail"));
+        (global.fetch as jest.Mock).mockRejectedValue(
+            new Error("network fail"),
+        );
         connectivity.reportRestFailure();
 
         const result = await connectivity.retryNow();

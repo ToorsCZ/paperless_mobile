@@ -25,7 +25,10 @@ apiClient.interceptors.response.use(
             // responding with an error status. Only this case should flip
             // the global "server unreachable" banner — an ordinary 404/500
             // still means the server is right there and reachable.
-            console.error("[API] Network error — server unreachable?", err.message);
+            console.error(
+                "[API] Network error — server unreachable?",
+                err.message,
+            );
             reportRestFailure();
         } else if (err.response.status === 401) {
             console.error(

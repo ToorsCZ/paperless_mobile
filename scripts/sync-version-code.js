@@ -16,7 +16,9 @@ const path = require("path");
 function bumpVersion(previousVersion) {
     const parts = previousVersion.split(".");
     if (parts.length !== 3 || parts.some((p) => !/^\d+$/.test(p))) {
-        throw new Error(`expo.version "${previousVersion}" isn't a plain major.minor.patch (all-numeric) semver string`);
+        throw new Error(
+            `expo.version "${previousVersion}" isn't a plain major.minor.patch (all-numeric) semver string`,
+        );
     }
     const [major, minor, previousPatch] = parts.map(Number);
     const patch = previousPatch + 1;
@@ -43,7 +45,9 @@ if (require.main === module) {
 
     const previousVersion = config.expo?.version;
     if (typeof previousVersion !== "string") {
-        throw new Error(`app.json expo.version is missing or not a string: ${previousVersion}`);
+        throw new Error(
+            `app.json expo.version is missing or not a string: ${previousVersion}`,
+        );
     }
 
     const { version, versionCode } = bumpVersion(previousVersion);
@@ -53,7 +57,11 @@ if (require.main === module) {
     const previousVersionCode = config.expo.android.versionCode;
     config.expo.android.versionCode = versionCode;
 
-    fs.writeFileSync(APP_JSON_PATH, JSON.stringify(config, null, 4) + "\n", "utf-8");
+    fs.writeFileSync(
+        APP_JSON_PATH,
+        JSON.stringify(config, null, 4) + "\n",
+        "utf-8",
+    );
     console.log(
         `[sync-version-code] version ${previousVersion} -> ${version}, versionCode ${previousVersionCode ?? "(unset)"} -> ${versionCode}`,
     );

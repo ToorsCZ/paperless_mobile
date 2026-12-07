@@ -35,12 +35,18 @@ export default function AdminPinModal({
         setVerifying(true);
         setError(null);
         try {
-            await apiClient.get("/employees/admin", { headers: { "X-Admin-Pin": pin } });
+            await apiClient.get("/employees/admin", {
+                headers: { "X-Admin-Pin": pin },
+            });
             const verifiedPin = pin;
             setPin("");
             onUnlocked(verifiedPin);
         } catch (err: any) {
-            setError(err?.response?.status === 401 ? t("stats.adminPinWrong") : t("stats.adminPinError"));
+            setError(
+                err?.response?.status === 401
+                    ? t("stats.adminPinWrong")
+                    : t("stats.adminPinError"),
+            );
         } finally {
             setVerifying(false);
         }
@@ -48,7 +54,11 @@ export default function AdminPinModal({
 
     return (
         <Portal>
-            <Modal visible={visible} onDismiss={close} contentContainerStyle={styles.modal}>
+            <Modal
+                visible={visible}
+                onDismiss={close}
+                contentContainerStyle={styles.modal}
+            >
                 <Text variant="titleLarge" style={{ marginBottom: 12 }}>
                     {t("stats.adminPinTitle")}
                 </Text>
@@ -61,15 +71,27 @@ export default function AdminPinModal({
                     autoFocus
                     onSubmitEditing={unlock}
                 />
-                {error && <Text style={{ color: "#c62828", marginTop: 8 }}>{error}</Text>}
+                {error && (
+                    <Text style={{ color: "#c62828", marginTop: 8 }}>
+                        {error}
+                    </Text>
+                )}
                 <TouchableOpacity
-                    style={[styles.confirmBtn, (!pin || verifying) && styles.confirmBtnDisabled]}
+                    style={[
+                        styles.confirmBtn,
+                        (!pin || verifying) && styles.confirmBtnDisabled,
+                    ]}
                     activeOpacity={0.8}
                     disabled={!pin || verifying}
-                    onPress={unlock}>
-                    {verifying ?
+                    onPress={unlock}
+                >
+                    {verifying ? (
                         <ActivityIndicator size="small" color="#fff" />
-                    :   <Text style={styles.confirmBtnText}>{t("stats.adminUnlock")}</Text>}
+                    ) : (
+                        <Text style={styles.confirmBtnText}>
+                            {t("stats.adminUnlock")}
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </Modal>
         </Portal>
@@ -77,7 +99,12 @@ export default function AdminPinModal({
 }
 
 const styles = StyleSheet.create({
-    modal: { backgroundColor: "#fff", marginHorizontal: 24, borderRadius: 16, padding: 24 },
+    modal: {
+        backgroundColor: "#fff",
+        marginHorizontal: 24,
+        borderRadius: 16,
+        padding: 24,
+    },
     confirmBtn: {
         backgroundColor: "#ff5100",
         borderRadius: 10,

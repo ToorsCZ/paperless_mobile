@@ -46,7 +46,11 @@ export default function BarcodeScannerModal({
     };
 
     return (
-        <Modal visible={visible} animationType="slide" onRequestClose={onDismiss}>
+        <Modal
+            visible={visible}
+            animationType="slide"
+            onRequestClose={onDismiss}
+        >
             <View style={styles.container}>
                 {/* RN's Modal keeps its subtree mounted even while
                     visible=false, so the camera itself is gated on `visible`
@@ -57,8 +61,13 @@ export default function BarcodeScannerModal({
                         <Text variant="bodyLarge" style={styles.permissionText}>
                             {t("scan.permissionHint")}
                         </Text>
-                        <TouchableOpacity style={styles.permissionBtn} onPress={requestPermission}>
-                            <Text style={styles.permissionBtnText}>{t("scan.permissionAllow")}</Text>
+                        <TouchableOpacity
+                            style={styles.permissionBtn}
+                            onPress={requestPermission}
+                        >
+                            <Text style={styles.permissionBtnText}>
+                                {t("scan.permissionAllow")}
+                            </Text>
                         </TouchableOpacity>
                     </View>
                 ) : (
@@ -76,7 +85,11 @@ export default function BarcodeScannerModal({
                     </View>
                 )}
 
-                <TouchableOpacity style={styles.closeBtn} onPress={onDismiss} activeOpacity={0.8}>
+                <TouchableOpacity
+                    style={styles.closeBtn}
+                    onPress={onDismiss}
+                    activeOpacity={0.8}
+                >
                     <Ionicons name="close" size={28} color="#fff" />
                 </TouchableOpacity>
             </View>

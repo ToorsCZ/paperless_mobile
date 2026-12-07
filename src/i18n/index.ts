@@ -61,17 +61,27 @@ export async function loadPersistedLanguage(): Promise<Language> {
             notify();
         }
     } catch (e) {
-        console.error("[i18n] Failed to load persisted language, using default", e);
+        console.error(
+            "[i18n] Failed to load persisted language, using default",
+            e,
+        );
     }
     return currentLanguage;
 }
 
-export function t(key: string, params?: Record<string, string | number> & { defaultValue?: string }): string {
+export function t(
+    key: string,
+    params?: Record<string, string | number> & { defaultValue?: string },
+): string {
     const dict = dictionaries[currentLanguage];
     // Falls back to the default language's dictionary before giving up and
     // showing the raw key — keeps the UI readable even if a key is ever
     // added to one dictionary but not (yet) translated in the other.
-    let val = dict[key] ?? dictionaries[DEFAULT_LANGUAGE][key] ?? params?.defaultValue ?? key;
+    let val =
+        dict[key] ??
+        dictionaries[DEFAULT_LANGUAGE][key] ??
+        params?.defaultValue ??
+        key;
     if (params) {
         for (const [k, v] of Object.entries(params)) {
             if (k === "defaultValue") continue;

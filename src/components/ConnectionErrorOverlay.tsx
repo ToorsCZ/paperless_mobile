@@ -35,7 +35,11 @@ export default function ConnectionErrorOverlay() {
                     </Text>
                 </View>
             ) : (
-                <Button mode="contained" onPress={retry} style={styles.retryButton}>
+                <Button
+                    mode="contained"
+                    onPress={retry}
+                    style={styles.retryButton}
+                >
                     {t("connectivity.retry")}
                 </Button>
             )}

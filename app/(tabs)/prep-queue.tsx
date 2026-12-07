@@ -1,6 +1,19 @@
 import React, { useState, useMemo, useLayoutEffect, useEffect } from "react";
-import { FlatList, View, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
-import { Card, Text, Chip, Divider, Snackbar, Switch } from "react-native-paper";
+import {
+    FlatList,
+    View,
+    StyleSheet,
+    TouchableOpacity,
+    ActivityIndicator,
+} from "react-native";
+import {
+    Card,
+    Text,
+    Chip,
+    Divider,
+    Snackbar,
+    Switch,
+} from "react-native-paper";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigation, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -51,7 +64,9 @@ function formatDate(iso: string): string {
 }
 
 function hardwareTypes(item: PrepQueueItem): string[] {
-    return item.hardware_types ?? (item.hardware_type ? [item.hardware_type] : []);
+    return (
+        item.hardware_types ?? (item.hardware_type ? [item.hardware_type] : [])
+    );
 }
 
 function dateKey(iso: string): string {
@@ -65,8 +80,12 @@ export default function PrepQueueScreen() {
     const router = useRouter();
     const queryClient = useQueryClient();
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
-    const [selectedWorkplaces, setSelectedWorkplaces] = useState<Set<string>>(new Set());
-    const [selectedHardwareTypes, setSelectedHardwareTypes] = useState<Set<string>>(new Set());
+    const [selectedWorkplaces, setSelectedWorkplaces] = useState<Set<string>>(
+        new Set(),
+    );
+    const [selectedHardwareTypes, setSelectedHardwareTypes] = useState<
+        Set<string>
+    >(new Set());
     const [toxOnly, setToxOnly] = useState(false);
     const [unlockedOnly, setUnlockedOnly] = useState(false);
     const [snackbar, setSnackbar] = useState({ visible: false, message: "" });
@@ -77,7 +96,8 @@ export default function PrepQueueScreen() {
     // list. "PDF" mode (the original behavior) opens the BOM for review
     // first, and printing happens from inside it.
     const [directPrintMode, setDirectPrintMode] = useState(false);
-    const [directPrintItem, setDirectPrintItem] = useState<PrepQueueItem | null>(null);
+    const [directPrintItem, setDirectPrintItem] =
+        useState<PrepQueueItem | null>(null);
 
     useEffect(() => {
         AsyncStorage.getItem(DIRECT_PRINT_MODE_KEY)
@@ -87,16 +107,14 @@ export default function PrepQueueScreen() {
 
     const toggleDirectPrintMode = (value: boolean) => {
         setDirectPrintMode(value);
-        AsyncStorage.setItem(DIRECT_PRINT_MODE_KEY, value ? "1" : "0").catch(() => {});
+        AsyncStorage.setItem(DIRECT_PRINT_MODE_KEY, value ? "1" : "0").catch(
+            () => {},
+        );
     };
 
-    const {
-        data,
-        isLoading,
-        isError,
-        refetch,
-        isRefetching,
-    } = useQuery<{ items: PrepQueueItem[] }>({
+    const { data, isLoading, isError, refetch, isRefetching } = useQuery<{
+        items: PrepQueueItem[];
+    }>({
         queryKey: ["prep-queue"],
         queryFn: async () => {
             const response = await apiClient.get("/prep-queue");
@@ -113,14 +131,18 @@ export default function PrepQueueScreen() {
             queryClient.invalidateQueries({ queryKey: ["prep-queue"] });
             setSnackbar({
                 visible: true,
-                message:
-                    result.newFile ?
-                        t("prepQueue.refreshFoundNew", { count: result.rowCount ?? 0 })
-                    :   t("prepQueue.refreshNothingNew"),
+                message: result.newFile
+                    ? t("prepQueue.refreshFoundNew", {
+                          count: result.rowCount ?? 0,
+                      })
+                    : t("prepQueue.refreshNothingNew"),
             });
         },
         onError: () => {
-            setSnackbar({ visible: true, message: t("prepQueue.refreshError") });
+            setSnackbar({
+                visible: true,
+                message: t("prepQueue.refreshError"),
+            });
         },
     });
 
@@ -131,10 +153,17 @@ export default function PrepQueueScreen() {
                     <TouchableOpacity
                         onPress={() => refreshPlan.mutate()}
                         disabled={refreshPlan.isPending}
-                        style={{ marginRight: 16 }}>
-                        {refreshPlan.isPending ?
+                        style={{ marginRight: 16 }}
+                    >
+                        {refreshPlan.isPending ? (
                             <ActivityIndicator size="small" color="#ff5100" />
-                        :   <Ionicons name="cloud-download-outline" size={22} color="#ff5100" />}
+                        ) : (
+                            <Ionicons
+                                name="cloud-download-outline"
+                                size={22}
+                                color="#ff5100"
+                            />
+                        )}
                     </TouchableOpacity>
                     <LanguageSwitcher />
                 </View>
@@ -148,7 +177,8 @@ export default function PrepQueueScreen() {
     const dateOptions = useMemo(() => {
         const seen = new Map<string, string>(); // key -> original value for display
         for (const item of items) {
-            if (item.planned_date) seen.set(dateKey(item.planned_date), item.planned_date);
+            if (item.planned_date)
+                seen.set(dateKey(item.planned_date), item.planned_date);
         }
         return Array.from(seen.entries())
             .sort(([a], [b]) => a.localeCompare(b))
@@ -160,27 +190,48 @@ export default function PrepQueueScreen() {
     }, [items]);
 
     const hardwareTypeOptions = useMemo(() => {
-        return Array.from(
-            new Set(items.flatMap(hardwareTypes)),
-        ).sort();
+        return Array.from(new Set(items.flatMap(hardwareTypes))).sort();
     }, [items]);
 
     const filteredItems = useMemo(() => {
         const list = items.filter((item) => {
-            if (selectedDate && (!item.planned_date || dateKey(item.planned_date) !== selectedDate)) return false;
-            if (selectedWorkplaces.size > 0 && !selectedWorkplaces.has(item.workplace)) return false;
+            if (
+                selectedDate &&
+                (!item.planned_date ||
+                    dateKey(item.planned_date) !== selectedDate)
+            )
+                return false;
+            if (
+                selectedWorkplaces.size > 0 &&
+                !selectedWorkplaces.has(item.workplace)
+            )
+                return false;
             if (selectedHardwareTypes.size > 0) {
-                if (!hardwareTypes(item).some((ht) => selectedHardwareTypes.has(ht))) return false;
+                if (
+                    !hardwareTypes(item).some((ht) =>
+                        selectedHardwareTypes.has(ht),
+                    )
+                )
+                    return false;
             }
             if (toxOnly && !item.tox) return false;
             if (unlockedOnly && !item.unlocked) return false;
             return true;
         });
         // Unlocked filter: most recently unlocked first, unknown time last (stable sort keeps plan order).
-        return unlockedOnly ?
-                list.sort((a, b) => (b.unlocked_at ?? "").localeCompare(a.unlocked_at ?? ""))
-            :   list;
-    }, [items, selectedDate, selectedWorkplaces, selectedHardwareTypes, toxOnly, unlockedOnly]);
+        return unlockedOnly
+            ? list.sort((a, b) =>
+                  (b.unlocked_at ?? "").localeCompare(a.unlocked_at ?? ""),
+              )
+            : list;
+    }, [
+        items,
+        selectedDate,
+        selectedWorkplaces,
+        selectedHardwareTypes,
+        toxOnly,
+        unlockedOnly,
+    ]);
     const hasTox = items.some((i) => i.tox);
     const hasUnlocked = items.some((i) => i.unlocked);
 
@@ -230,23 +281,40 @@ export default function PrepQueueScreen() {
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.error || error.message;
-            setSnackbar({ visible: true, message: t("prepQueue.openBomError", { msg }) });
+            setSnackbar({
+                visible: true,
+                message: t("prepQueue.openBomError", { msg }),
+            });
         },
     });
 
     return (
         <View style={styles.container}>
             <View style={styles.modeRow}>
-                <Text variant="bodyMedium">{t("prepQueue.directPrintMode")}</Text>
-                <Switch value={directPrintMode} onValueChange={toggleDirectPrintMode} color="#ff5100" />
+                <Text variant="bodyMedium">
+                    {t("prepQueue.directPrintMode")}
+                </Text>
+                <Switch
+                    value={directPrintMode}
+                    onValueChange={toggleDirectPrintMode}
+                    color="#ff5100"
+                />
             </View>
             <View style={styles.filterRow}>
                 <Chip
                     mode={selectedDate === null ? "flat" : "outlined"}
                     selected={selectedDate === null}
                     onPress={() => setSelectedDate(null)}
-                    style={[styles.filterChip, selectedDate === null && styles.filterChipActive]}
-                    textStyle={selectedDate === null ? styles.filterChipTextSelected : styles.filterChipText}>
+                    style={[
+                        styles.filterChip,
+                        selectedDate === null && styles.filterChipActive,
+                    ]}
+                    textStyle={
+                        selectedDate === null
+                            ? styles.filterChipTextSelected
+                            : styles.filterChipText
+                    }
+                >
                     {t("prepQueue.filterAllDays")}
                 </Chip>
                 {dateOptions.map((opt) => (
@@ -254,9 +322,21 @@ export default function PrepQueueScreen() {
                         key={opt.key}
                         mode={selectedDate === opt.key ? "flat" : "outlined"}
                         selected={selectedDate === opt.key}
-                        onPress={() => setSelectedDate(selectedDate === opt.key ? null : opt.key)}
-                        style={[styles.filterChip, selectedDate === opt.key && styles.filterChipActive]}
-                        textStyle={selectedDate === opt.key ? styles.filterChipTextSelected : styles.filterChipText}>
+                        onPress={() =>
+                            setSelectedDate(
+                                selectedDate === opt.key ? null : opt.key,
+                            )
+                        }
+                        style={[
+                            styles.filterChip,
+                            selectedDate === opt.key && styles.filterChipActive,
+                        ]}
+                        textStyle={
+                            selectedDate === opt.key
+                                ? styles.filterChipTextSelected
+                                : styles.filterChipText
+                        }
+                    >
                         {opt.label}
                     </Chip>
                 ))}
@@ -266,35 +346,53 @@ export default function PrepQueueScreen() {
                     {workplaceOptions.map((wp) => (
                         <Chip
                             key={wp}
-                            mode={selectedWorkplaces.has(wp) ? "flat" : "outlined"}
+                            mode={
+                                selectedWorkplaces.has(wp) ? "flat" : "outlined"
+                            }
                             onPress={() => toggleWorkplace(wp)}
                             selected={selectedWorkplaces.has(wp)}
-                            style={[styles.filterChip, selectedWorkplaces.has(wp) && styles.filterChipActive]}
+                            style={[
+                                styles.filterChip,
+                                selectedWorkplaces.has(wp) &&
+                                    styles.filterChipActive,
+                            ]}
                             textStyle={
-                                selectedWorkplaces.has(wp) ? styles.filterChipTextSelected : styles.filterChipText
-                            }>
+                                selectedWorkplaces.has(wp)
+                                    ? styles.filterChipTextSelected
+                                    : styles.filterChipText
+                            }
+                        >
                             {wp}
                         </Chip>
                     ))}
                 </View>
             )}
-            {(hardwareTypeOptions.length > 0 || hasTox || hasUnlocked || unlockedOnly) && (
+            {(hardwareTypeOptions.length > 0 ||
+                hasTox ||
+                hasUnlocked ||
+                unlockedOnly) && (
                 <View style={styles.filterRow}>
                     {hardwareTypeOptions.map((type) => (
                         <Chip
                             key={type}
-                            mode={selectedHardwareTypes.has(type) ? "flat" : "outlined"}
+                            mode={
+                                selectedHardwareTypes.has(type)
+                                    ? "flat"
+                                    : "outlined"
+                            }
                             onPress={() => toggleHardwareType(type)}
                             selected={selectedHardwareTypes.has(type)}
                             style={[
                                 styles.filterChip,
-                                selectedHardwareTypes.has(type) && styles.filterChipActive,
+                                selectedHardwareTypes.has(type) &&
+                                    styles.filterChipActive,
                             ]}
                             textStyle={
-                                selectedHardwareTypes.has(type) ?
-                                    styles.filterChipTextSelected
-                                :   styles.filterChipText
-                            }>
+                                selectedHardwareTypes.has(type)
+                                    ? styles.filterChipTextSelected
+                                    : styles.filterChipText
+                            }
+                        >
                             {type}
                         </Chip>
                     ))}
@@ -303,8 +401,16 @@ export default function PrepQueueScreen() {
                             mode={toxOnly ? "flat" : "outlined"}
                             onPress={() => setToxOnly((v) => !v)}
                             selected={toxOnly}
-                            style={[styles.filterChip, toxOnly && styles.filterChipActive]}
-                            textStyle={toxOnly ? styles.filterChipTextSelected : styles.filterChipText}>
+                            style={[
+                                styles.filterChip,
+                                toxOnly && styles.filterChipActive,
+                            ]}
+                            textStyle={
+                                toxOnly
+                                    ? styles.filterChipTextSelected
+                                    : styles.filterChipText
+                            }
+                        >
                             TOX
                         </Chip>
                     )}
@@ -314,8 +420,16 @@ export default function PrepQueueScreen() {
                             icon="lock-open-variant-outline"
                             onPress={() => setUnlockedOnly((v) => !v)}
                             selected={unlockedOnly}
-                            style={[styles.filterChip, unlockedOnly && styles.filterChipActive]}
-                            textStyle={unlockedOnly ? styles.filterChipTextSelected : styles.filterChipText}>
+                            style={[
+                                styles.filterChip,
+                                unlockedOnly && styles.filterChipActive,
+                            ]}
+                            textStyle={
+                                unlockedOnly
+                                    ? styles.filterChipTextSelected
+                                    : styles.filterChipText
+                            }
+                        >
                             {t("prepQueue.filterUnlocked")}
                         </Chip>
                     )}
@@ -323,21 +437,24 @@ export default function PrepQueueScreen() {
             )}
             <Divider />
 
-            {isLoading && !isRefetching ?
+            {isLoading && !isRefetching ? (
                 <View style={styles.center}>
                     <ActivityIndicator size="large" />
                 </View>
-            : isError ?
+            ) : isError ? (
                 <View style={styles.center}>
                     <Text variant="titleMedium">{t("revisions.error")}</Text>
                     <TouchableOpacity
                         style={[styles.pillBtn, styles.pillBtnPrimary]}
                         activeOpacity={0.8}
-                        onPress={() => refetch()}>
-                        <Text style={styles.pillBtnText}>{t("workstations.retry")}</Text>
+                        onPress={() => refetch()}
+                    >
+                        <Text style={styles.pillBtnText}>
+                            {t("workstations.retry")}
+                        </Text>
                     </TouchableOpacity>
                 </View>
-            : filteredItems.length > 0 ?
+            ) : filteredItems.length > 0 ? (
                 <FlatList
                     data={filteredItems}
                     keyExtractor={(item) => item.id.toString()}
@@ -348,7 +465,10 @@ export default function PrepQueueScreen() {
                         <PrepQueueCard
                             item={item}
                             directPrintMode={directPrintMode}
-                            isOpening={openBom.isPending && openBom.variables?.id === item.id}
+                            isOpening={
+                                openBom.isPending &&
+                                openBom.variables?.id === item.id
+                            }
                             disabled={openBom.isPending || item.locked === true}
                             onPrepare={() => {
                                 if (directPrintMode) {
@@ -374,10 +494,11 @@ export default function PrepQueueScreen() {
                         />
                     )}
                 />
-            :   <View style={styles.center}>
+            ) : (
+                <View style={styles.center}>
                     <Text variant="bodyLarge">{t("prepQueue.empty")}</Text>
                 </View>
-            }
+            )}
 
             <PrepLabelModal
                 visible={!!directPrintItem}
@@ -390,7 +511,8 @@ export default function PrepQueueScreen() {
             <Snackbar
                 visible={snackbar.visible}
                 onDismiss={() => setSnackbar({ visible: false, message: "" })}
-                duration={4000}>
+                duration={4000}
+            >
                 {snackbar.message}
             </Snackbar>
         </View>
@@ -414,33 +536,72 @@ function PrepQueueCard({
     return (
         <Card
             style={[styles.card, isLocked && styles.cardLocked]}
-            mode="outlined">
+            mode="outlined"
+        >
             <Card.Title
                 title={`${t("workstations.label.position")} ${item.position}`}
-                titleStyle={[styles.cardTitle, isLocked && styles.cardTitleLocked]}
+                titleStyle={[
+                    styles.cardTitle,
+                    isLocked && styles.cardTitleLocked,
+                ]}
                 subtitle={
                     <>
-                        {item.project_number ? `${t("workstations.label.project")} ${item.project_number}` : ""}
+                        {item.project_number
+                            ? `${t("workstations.label.project")} ${item.project_number}`
+                            : ""}
                         {item.project_number && item.sales_order ? "  ·  " : ""}
-                        {item.sales_order ? `${t("prepQueue.salesOrder")} ${item.sales_order}` : ""}
+                        {item.sales_order
+                            ? `${t("prepQueue.salesOrder")} ${item.sales_order}`
+                            : ""}
                     </>
                 }
                 right={() => (
-                    <View style={{ flexDirection: "row", alignItems: "center", marginRight: 12, gap: 6 }}>
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            marginRight: 12,
+                            gap: 6,
+                        }}
+                    >
                         {isLocked && (
-                            <Ionicons name="lock-closed" size={18} color="#c62828" />
+                            <Ionicons
+                                name="lock-closed"
+                                size={18}
+                                color="#c62828"
+                            />
                         )}
                         {hardwareTypes(item).map((ht) => (
-                            <Chip key={ht} mode="flat" compact style={styles.hardwareTypeChip} textStyle={styles.chipText}>
+                            <Chip
+                                key={ht}
+                                mode="flat"
+                                compact
+                                style={styles.hardwareTypeChip}
+                                textStyle={styles.chipText}
+                            >
                                 {ht}
                             </Chip>
                         ))}
                         {item.tox && (
-                            <Chip mode="flat" compact style={styles.toxChip} textStyle={styles.chipText}>
+                            <Chip
+                                mode="flat"
+                                compact
+                                style={styles.toxChip}
+                                textStyle={styles.chipText}
+                            >
                                 TOX
                             </Chip>
                         )}
-                        <Chip mode="flat" compact style={isLocked ? styles.workplaceChipLocked : styles.workplaceChip} textStyle={styles.chipText}>
+                        <Chip
+                            mode="flat"
+                            compact
+                            style={
+                                isLocked
+                                    ? styles.workplaceChipLocked
+                                    : styles.workplaceChip
+                            }
+                            textStyle={styles.chipText}
+                        >
                             {item.workplace}
                         </Chip>
                     </View>
@@ -450,8 +611,15 @@ function PrepQueueCard({
                 <Divider style={{ marginBottom: 8 }} />
                 {isLocked && (
                     <View style={styles.lockedBanner}>
-                        <Ionicons name="lock-closed" size={14} color="#c62828" />
-                        <Text variant="bodySmall" style={styles.lockedBannerText}>
+                        <Ionicons
+                            name="lock-closed"
+                            size={14}
+                            color="#c62828"
+                        />
+                        <Text
+                            variant="bodySmall"
+                            style={styles.lockedBannerText}
+                        >
                             {t("prepQueue.locked")}
                         </Text>
                     </View>
@@ -462,15 +630,18 @@ function PrepQueueCard({
                             {t("prepQueue.unlockedAt")}
                         </Text>
                         <Text variant="bodySmall">
-                            {item.unlocked_at ?
-                                new Date(item.unlocked_at).toLocaleString("cs-CZ", {
-                                    timeZone: "Europe/Prague",
-                                    day: "numeric",
-                                    month: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                })
-                            :   t("prepQueue.unlockedUnknown")}
+                            {item.unlocked_at
+                                ? new Date(item.unlocked_at).toLocaleString(
+                                      "cs-CZ",
+                                      {
+                                          timeZone: "Europe/Prague",
+                                          day: "numeric",
+                                          month: "numeric",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                      },
+                                  )
+                                : t("prepQueue.unlockedUnknown")}
                         </Text>
                     </View>
                 )}
@@ -485,7 +656,9 @@ function PrepQueueCard({
                         <Text variant="bodySmall" style={styles.metaLabel}>
                             {t("prepQueue.plannedDate")}
                         </Text>
-                        <Text variant="bodySmall">{formatDate(item.planned_date)}</Text>
+                        <Text variant="bodySmall">
+                            {formatDate(item.planned_date)}
+                        </Text>
                     </View>
                 )}
                 {item.plan_label && (
@@ -515,18 +688,34 @@ function PrepQueueCard({
                     ]}
                     activeOpacity={0.8}
                     disabled={disabled || isLocked}
-                    onPress={onPrepare}>
-                    {isOpening ?
+                    onPress={onPrepare}
+                >
+                    {isOpening ? (
                         <ActivityIndicator size="small" color="#fff" />
-                    : isLocked ?
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                            <Ionicons name="lock-closed" size={14} color="#fff" />
-                            <Text style={styles.confirmBtnText}>{t("prepQueue.locked")}</Text>
+                    ) : isLocked ? (
+                        <View
+                            style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 6,
+                            }}
+                        >
+                            <Ionicons
+                                name="lock-closed"
+                                size={14}
+                                color="#fff"
+                            />
+                            <Text style={styles.confirmBtnText}>
+                                {t("prepQueue.locked")}
+                            </Text>
                         </View>
-                    :   <Text style={styles.confirmBtnText}>
-                            {directPrintMode ? t("prepQueue.prepare") : t("prepQueue.openBom")}
+                    ) : (
+                        <Text style={styles.confirmBtnText}>
+                            {directPrintMode
+                                ? t("prepQueue.prepare")
+                                : t("prepQueue.openBom")}
                         </Text>
-                    }
+                    )}
                 </TouchableOpacity>
             </Card.Actions>
         </Card>

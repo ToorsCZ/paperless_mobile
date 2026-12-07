@@ -17,40 +17,63 @@ export default function TabLayout() {
                 headerTintColor: "#ff5100",
                 headerTitleStyle: { fontWeight: "bold" },
                 headerRight: () => <LanguageSwitcher />,
-            }}>
+            }}
+        >
             <Tabs.Screen
                 name="index"
                 options={{
                     title: t("workstations.title"),
-                    tabBarIcon: ({ color, size }) => <Ionicons name="business" size={size} color={color} />,
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name="business" size={size} color={color} />
+                    ),
                 }}
             />
             <Tabs.Screen
                 name="search"
                 options={{
                     title: t("search.title"),
-                    tabBarIcon: ({ color, size }) => <Ionicons name="search" size={size} color={color} />,
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name="search" size={size} color={color} />
+                    ),
                 }}
             />
             <Tabs.Screen
                 name="revisions"
                 options={{
                     title: t("revisions.title"),
-                    tabBarIcon: ({ color, size }) => <Ionicons name="document-text" size={size} color={color} />,
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons
+                            name="document-text"
+                            size={size}
+                            color={color}
+                        />
+                    ),
                 }}
             />
             <Tabs.Screen
                 name="prep-queue"
                 options={{
                     title: t("prepQueue.tabTitle"),
-                    tabBarIcon: ({ color, size }) => <Ionicons name="cube-outline" size={size} color={color} />,
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons
+                            name="cube-outline"
+                            size={size}
+                            color={color}
+                        />
+                    ),
                 }}
             />
             <Tabs.Screen
                 name="stats"
                 options={{
                     title: t("stats.tabTitle"),
-                    tabBarIcon: ({ color, size }) => <Ionicons name="stats-chart" size={size} color={color} />,
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons
+                            name="stats-chart"
+                            size={size}
+                            color={color}
+                        />
+                    ),
                 }}
             />
         </Tabs>

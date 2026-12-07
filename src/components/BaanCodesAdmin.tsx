@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, FlatList } from "react-native";
+import {
+    View,
+    StyleSheet,
+    ActivityIndicator,
+    TouchableOpacity,
+    FlatList,
+} from "react-native";
 import { Text, TextInput, IconButton, Divider } from "react-native-paper";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import apiClient from "../api/client";
@@ -28,12 +34,22 @@ export default function BaanCodesAdmin({
     const [codesInput, setCodesInput] = useState("");
     const [descriptionInput, setDescriptionInput] = useState("");
 
-    const { data: codes, isLoading, isError } = useQuery<PrepBaanCode[]>({
+    const {
+        data: codes,
+        isLoading,
+        isError,
+    } = useQuery<PrepBaanCode[]>({
         queryKey: ["prep-baan-codes"],
-        queryFn: async () => (await apiClient.get("/employees/admin/prep-baan-codes", { headers: authHeaders })).data,
+        queryFn: async () =>
+            (
+                await apiClient.get("/employees/admin/prep-baan-codes", {
+                    headers: authHeaders,
+                })
+            ).data,
     });
 
-    const onError = (error: any) => onMessage(error?.response?.data?.error || error.message);
+    const onError = (error: any) =>
+        onMessage(error?.response?.data?.error || error.message);
 
     const addCodes = useMutation({
         mutationFn: async () =>
@@ -55,8 +71,11 @@ export default function BaanCodesAdmin({
 
     const deleteCode = useMutation({
         mutationFn: async (id: number) =>
-            apiClient.delete(`/employees/admin/prep-baan-codes/${id}`, { headers: authHeaders }),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["prep-baan-codes"] }),
+            apiClient.delete(`/employees/admin/prep-baan-codes/${id}`, {
+                headers: authHeaders,
+            }),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: ["prep-baan-codes"] }),
         onError,
     });
 
@@ -82,40 +101,51 @@ export default function BaanCodesAdmin({
                 style={styles.input}
             />
             <TouchableOpacity
-                style={[styles.addBtn, (!codesInput.trim() || addCodes.isPending) && styles.addBtnDisabled]}
+                style={[
+                    styles.addBtn,
+                    (!codesInput.trim() || addCodes.isPending) &&
+                        styles.addBtnDisabled,
+                ]}
                 activeOpacity={0.8}
                 disabled={!codesInput.trim() || addCodes.isPending}
-                onPress={() => addCodes.mutate()}>
-                {addCodes.isPending ?
+                onPress={() => addCodes.mutate()}
+            >
+                {addCodes.isPending ? (
                     <ActivityIndicator size="small" color="#fff" />
-                :   <Text style={styles.addBtnText}>{t("admin.baanAdd")}</Text>}
+                ) : (
+                    <Text style={styles.addBtnText}>{t("admin.baanAdd")}</Text>
+                )}
             </TouchableOpacity>
 
             <Divider style={{ marginVertical: 12 }} />
 
-            {isLoading ?
+            {isLoading ? (
                 <ActivityIndicator size="large" style={{ marginTop: 24 }} />
-            : isError ?
+            ) : isError ? (
                 <Text style={styles.center}>{t("admin.loadError")}</Text>
-            :   <FlatList
+            ) : (
+                <FlatList
                     data={codes}
                     keyExtractor={(item) => String(item.id)}
                     ListHeaderComponent={
                         <Text variant="labelLarge" style={{ marginBottom: 4 }}>
-                            {codes && codes.length > 0 ?
-                                t("admin.baanCount", { count: codes.length })
-                            :   t("admin.baanEmpty")}
+                            {codes && codes.length > 0
+                                ? t("admin.baanCount", { count: codes.length })
+                                : t("admin.baanEmpty")}
                         </Text>
                     }
                     renderItem={({ item }) => (
                         <View style={styles.row}>
                             <View style={{ flex: 1 }}>
                                 <Text variant="titleSmall">{item.code}</Text>
-                                {item.description ?
-                                    <Text variant="bodySmall" style={{ color: "#666" }}>
+                                {item.description ? (
+                                    <Text
+                                        variant="bodySmall"
+                                        style={{ color: "#666" }}
+                                    >
                                         {item.description}
                                     </Text>
-                                :   null}
+                                ) : null}
                             </View>
                             <IconButton
                                 icon="delete-outline"
@@ -125,7 +155,7 @@ export default function BaanCodesAdmin({
                         </View>
                     )}
                 />
-            }
+            )}
         </View>
     );
 }
@@ -141,7 +171,12 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: "#f0f0f0",
     },
-    addBtn: { backgroundColor: "#ff5100", borderRadius: 10, paddingVertical: 14, alignItems: "center" },
+    addBtn: {
+        backgroundColor: "#ff5100",
+        borderRadius: 10,
+        paddingVertical: 14,
+        alignItems: "center",
+    },
     addBtnDisabled: { backgroundColor: "#f0c4a8" },
     addBtnText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
 });

@@ -21,7 +21,11 @@ const RESULT_LABEL: Record<string, string> = {
     issue: "document.checkStatusIssue",
 };
 
-const PROBLEM_RESULTS = new Set(["issue", "missing_product", "shipped_incomplete"]);
+const PROBLEM_RESULTS = new Set([
+    "issue",
+    "missing_product",
+    "shipped_incomplete",
+]);
 
 function formatTime(iso: string): string {
     return new Date(iso).toLocaleString("cs-CZ", {
@@ -39,7 +43,13 @@ function formatTime(iso: string): string {
  * cycle can go check → QC problem → fix → check → QC … several times).
  * Shown in both the standard check modal and the QC modal.
  */
-export default function CycleHistory({ events, cycleIndex }: { events: OrderHistoryEvent[]; cycleIndex: number }) {
+export default function CycleHistory({
+    events,
+    cycleIndex,
+}: {
+    events: OrderHistoryEvent[];
+    cycleIndex: number;
+}) {
     const cycleEvents = events.filter((e) => e.cycleIndex === cycleIndex);
     const scrollRef = useRef<ScrollView>(null);
 
@@ -54,37 +64,65 @@ export default function CycleHistory({ events, cycleIndex }: { events: OrderHist
                 ref={scrollRef}
                 style={styles.scroll}
                 nestedScrollEnabled
-                onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}>
-            {cycleEvents.length === 0 ?
-                <Text variant="bodySmall" style={styles.line}>
-                    {t("history.empty")}
-                </Text>
-            :   cycleEvents.map((e, i) => {
-                    const problem = e.status !== null && PROBLEM_RESULTS.has(e.status);
-                    return (
-                        <View key={i} style={i > 0 && styles.separated}>
-                            <Text variant="bodySmall" style={[styles.line, problem && styles.problem]}>
-                                <Text style={styles.time}>{formatTime(e.at)}  </Text>
-                                <Text style={styles.type}>{t(EVENT_LABEL[e.type])}</Text>
-                                {` · ${e.by}`}
-                                {e.status ? ` · ${RESULT_LABEL[e.status] ? t(RESULT_LABEL[e.status]!) : e.status}` : ""}
-                            </Text>
-                            {e.note ?
-                                <Text variant="bodySmall" style={[styles.note, problem && styles.problem]}>
-                                    „{e.note}“
+                onContentSizeChange={() =>
+                    scrollRef.current?.scrollToEnd({ animated: false })
+                }
+            >
+                {cycleEvents.length === 0 ? (
+                    <Text variant="bodySmall" style={styles.line}>
+                        {t("history.empty")}
+                    </Text>
+                ) : (
+                    cycleEvents.map((e, i) => {
+                        const problem =
+                            e.status !== null && PROBLEM_RESULTS.has(e.status);
+                        return (
+                            <View key={i} style={i > 0 && styles.separated}>
+                                <Text
+                                    variant="bodySmall"
+                                    style={[
+                                        styles.line,
+                                        problem && styles.problem,
+                                    ]}
+                                >
+                                    <Text style={styles.time}>
+                                        {formatTime(e.at)}{" "}
+                                    </Text>
+                                    <Text style={styles.type}>
+                                        {t(EVENT_LABEL[e.type])}
+                                    </Text>
+                                    {` · ${e.by}`}
+                                    {e.status
+                                        ? ` · ${RESULT_LABEL[e.status] ? t(RESULT_LABEL[e.status]!) : e.status}`
+                                        : ""}
                                 </Text>
-                            :   null}
-                        </View>
-                    );
-                })
-            }
+                                {e.note ? (
+                                    <Text
+                                        variant="bodySmall"
+                                        style={[
+                                            styles.note,
+                                            problem && styles.problem,
+                                        ]}
+                                    >
+                                        „{e.note}“
+                                    </Text>
+                                ) : null}
+                            </View>
+                        );
+                    })
+                )}
             </ScrollView>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    box: { backgroundColor: "#f6f3f9", borderRadius: 8, padding: 10, marginBottom: 12 },
+    box: {
+        backgroundColor: "#f6f3f9",
+        borderRadius: 8,
+        padding: 10,
+        marginBottom: 12,
+    },
     scroll: { maxHeight: 180 },
     title: { color: "#333", marginBottom: 4 },
     separated: { marginTop: 4 },

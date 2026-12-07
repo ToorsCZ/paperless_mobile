@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, ScrollView } from "react-native";
+import {
+    View,
+    StyleSheet,
+    ActivityIndicator,
+    TouchableOpacity,
+    ScrollView,
+} from "react-native";
 import { Portal, Modal, Text, TextInput } from "react-native-paper";
 import { useMutation } from "@tanstack/react-query";
 import apiClient from "../api/client";
@@ -65,7 +71,13 @@ export default function QcCheckModal({
 
     const verifyPin = useMutation({
         mutationFn: async () =>
-            (await apiClient.post("/workstations/qc-check/verify", {}, { headers: { "X-QC-Pin": pin } })).data as {
+            (
+                await apiClient.post(
+                    "/workstations/qc-check/verify",
+                    {},
+                    { headers: { "X-QC-Pin": pin } },
+                )
+            ).data as {
                 name: string;
             },
         onSuccess: (engineer) => {
@@ -73,14 +85,18 @@ export default function QcCheckModal({
             setEngineerName(engineer.name);
             // Default to the first cycle without an OK sign-off yet.
             const firstOpen = cycles.find((c) => !c.checked);
-            setSelectedCycle(firstOpen?.cycleIndex ?? cycles[0]?.cycleIndex ?? null);
+            setSelectedCycle(
+                firstOpen?.cycleIndex ?? cycles[0]?.cycleIndex ?? null,
+            );
         },
         onError: (error: any) => {
             const status = error?.response?.status;
             setPinError(
-                status === 401 ? t("qc.pinWrong")
-                : status === 429 ? t("qc.pinLocked")
-                : t("qc.pinError"),
+                status === 401
+                    ? t("qc.pinWrong")
+                    : status === 429
+                      ? t("qc.pinLocked")
+                      : t("qc.pinError"),
             );
         },
     });
@@ -115,12 +131,16 @@ export default function QcCheckModal({
 
     return (
         <Portal>
-            <Modal visible={visible} onDismiss={close} contentContainerStyle={styles.modal}>
+            <Modal
+                visible={visible}
+                onDismiss={close}
+                contentContainerStyle={styles.modal}
+            >
                 <Text variant="titleLarge" style={{ marginBottom: 4 }}>
                     {t("qc.title")}
                 </Text>
 
-                {!engineerName ?
+                {!engineerName ? (
                     <>
                         <Text variant="bodyMedium" style={styles.hint}>
                             {t("qc.pinHint")}
@@ -134,69 +154,124 @@ export default function QcCheckModal({
                             autoFocus
                             onSubmitEditing={() => pin && verifyPin.mutate()}
                         />
-                        {pinError && <Text style={styles.error}>{pinError}</Text>}
+                        {pinError && (
+                            <Text style={styles.error}>{pinError}</Text>
+                        )}
                         <TouchableOpacity
-                            style={[styles.confirmBtn, (!pin || verifyPin.isPending) && styles.confirmBtnDisabled]}
+                            style={[
+                                styles.confirmBtn,
+                                (!pin || verifyPin.isPending) &&
+                                    styles.confirmBtnDisabled,
+                            ]}
                             activeOpacity={0.8}
                             disabled={!pin || verifyPin.isPending}
-                            onPress={() => verifyPin.mutate()}>
-                            {verifyPin.isPending ?
+                            onPress={() => verifyPin.mutate()}
+                        >
+                            {verifyPin.isPending ? (
                                 <ActivityIndicator size="small" color="#fff" />
-                            :   <Text style={styles.confirmBtnText}>{t("qc.continue")}</Text>}
+                            ) : (
+                                <Text style={styles.confirmBtnText}>
+                                    {t("qc.continue")}
+                                </Text>
+                            )}
                         </TouchableOpacity>
                     </>
-                :   <>
+                ) : (
+                    <>
                         <Text variant="bodyMedium" style={styles.hint}>
                             {t("qc.signedInAs", { name: engineerName })}
                         </Text>
 
-                        <Text variant="labelLarge" style={{ marginBottom: 6, color: "#333" }}>
-                            {t("qc.cycleLabel", { checked: checkedCount, total: totalCycles })}
+                        <Text
+                            variant="labelLarge"
+                            style={{ marginBottom: 6, color: "#333" }}
+                        >
+                            {t("qc.cycleLabel", {
+                                checked: checkedCount,
+                                total: totalCycles,
+                            })}
                         </Text>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            style={{ marginBottom: 12 }}
+                        >
                             <View style={styles.cycleRow}>
                                 {cycles.map((cycle) => (
                                     <TouchableOpacity
                                         key={cycle.cycleIndex}
                                         style={[
                                             styles.cyclePill,
-                                            cycle.checked && styles.cyclePillChecked,
-                                            cycle.status === "issue" && styles.cyclePillIssue,
-                                            selectedCycle === cycle.cycleIndex && styles.cyclePillSelected,
+                                            cycle.checked &&
+                                                styles.cyclePillChecked,
+                                            cycle.status === "issue" &&
+                                                styles.cyclePillIssue,
+                                            selectedCycle ===
+                                                cycle.cycleIndex &&
+                                                styles.cyclePillSelected,
                                         ]}
                                         activeOpacity={0.8}
-                                        onPress={() => setSelectedCycle(cycle.cycleIndex)}>
+                                        onPress={() =>
+                                            setSelectedCycle(cycle.cycleIndex)
+                                        }
+                                    >
                                         <Text
                                             style={[
                                                 styles.cyclePillText,
-                                                (cycle.checked || cycle.status === "issue") && styles.cyclePillTextLight,
-                                            ]}>
+                                                (cycle.checked ||
+                                                    cycle.status === "issue") &&
+                                                    styles.cyclePillTextLight,
+                                            ]}
+                                        >
                                             {cycle.cycleIndex}
                                         </Text>
                                     </TouchableOpacity>
                                 ))}
                             </View>
                         </ScrollView>
-                        {selectedCycle !== null && <CycleHistory events={history} cycleIndex={selectedCycle} />}
+                        {selectedCycle !== null && (
+                            <CycleHistory
+                                events={history}
+                                cycleIndex={selectedCycle}
+                            />
+                        )}
 
                         <View style={styles.statusToggleRow}>
                             <TouchableOpacity
-                                style={[styles.statusToggleBtn, statusChoice === "ok" && styles.statusToggleBtnOkActive]}
+                                style={[
+                                    styles.statusToggleBtn,
+                                    statusChoice === "ok" &&
+                                        styles.statusToggleBtnOkActive,
+                                ]}
                                 activeOpacity={0.8}
-                                onPress={() => setStatusChoice("ok")}>
-                                <Text style={[styles.statusToggleText, statusChoice === "ok" && styles.statusToggleTextActive]}>
+                                onPress={() => setStatusChoice("ok")}
+                            >
+                                <Text
+                                    style={[
+                                        styles.statusToggleText,
+                                        statusChoice === "ok" &&
+                                            styles.statusToggleTextActive,
+                                    ]}
+                                >
                                     {t("document.checkStatusOk")}
                                 </Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={[
                                     styles.statusToggleBtn,
-                                    statusChoice === "issue" && styles.statusToggleBtnIssueActive,
+                                    statusChoice === "issue" &&
+                                        styles.statusToggleBtnIssueActive,
                                 ]}
                                 activeOpacity={0.8}
-                                onPress={() => setStatusChoice("issue")}>
+                                onPress={() => setStatusChoice("issue")}
+                            >
                                 <Text
-                                    style={[styles.statusToggleText, statusChoice === "issue" && styles.statusToggleTextActive]}>
+                                    style={[
+                                        styles.statusToggleText,
+                                        statusChoice === "issue" &&
+                                            styles.statusToggleTextActive,
+                                    ]}
+                                >
                                     {t("document.checkStatusIssue")}
                                 </Text>
                             </TouchableOpacity>
@@ -210,32 +285,47 @@ export default function QcCheckModal({
                             multiline
                             style={{ marginBottom: 16 }}
                         />
-                        {submitError && <Text style={[styles.error, { marginBottom: 8 }]}>{submitError}</Text>}
+                        {submitError && (
+                            <Text style={[styles.error, { marginBottom: 8 }]}>
+                                {submitError}
+                            </Text>
+                        )}
                         <TouchableOpacity
                             style={[
                                 styles.confirmBtn,
-                                statusChoice === "issue" && styles.confirmBtnIssue,
-                                (!selectedCycle || submit.isPending) && styles.confirmBtnDisabled,
+                                statusChoice === "issue" &&
+                                    styles.confirmBtnIssue,
+                                (!selectedCycle || submit.isPending) &&
+                                    styles.confirmBtnDisabled,
                             ]}
                             activeOpacity={0.8}
                             disabled={!selectedCycle || submit.isPending}
-                            onPress={() => submit.mutate()}>
-                            {submit.isPending ?
+                            onPress={() => submit.mutate()}
+                        >
+                            {submit.isPending ? (
                                 <ActivityIndicator size="small" color="#fff" />
-                            :   <Text style={styles.confirmBtnText}>
-                                    {t("qc.confirmCycle", { cycle: selectedCycle ?? "" })}
+                            ) : (
+                                <Text style={styles.confirmBtnText}>
+                                    {t("qc.confirmCycle", {
+                                        cycle: selectedCycle ?? "",
+                                    })}
                                 </Text>
-                            }
+                            )}
                         </TouchableOpacity>
                     </>
-                }
+                )}
             </Modal>
         </Portal>
     );
 }
 
 const styles = StyleSheet.create({
-    modal: { backgroundColor: "#fff", marginHorizontal: 24, borderRadius: 16, padding: 24 },
+    modal: {
+        backgroundColor: "#fff",
+        marginHorizontal: 24,
+        borderRadius: 16,
+        padding: 24,
+    },
     hint: { color: "#666", marginBottom: 12 },
     error: { color: "#c62828", marginTop: 8 },
     confirmBtn: {
@@ -257,8 +347,14 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         alignItems: "center",
     },
-    statusToggleBtnOkActive: { backgroundColor: "#2e7d32", borderColor: "#2e7d32" },
-    statusToggleBtnIssueActive: { backgroundColor: "#c62828", borderColor: "#c62828" },
+    statusToggleBtnOkActive: {
+        backgroundColor: "#2e7d32",
+        borderColor: "#2e7d32",
+    },
+    statusToggleBtnIssueActive: {
+        backgroundColor: "#c62828",
+        borderColor: "#c62828",
+    },
     statusToggleText: { fontWeight: "600", color: "#333" },
     statusToggleTextActive: { color: "#fff" },
     cycleRow: { flexDirection: "row", gap: 8 },

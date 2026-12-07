@@ -1,11 +1,22 @@
 import React, { useState, useCallback, useLayoutEffect } from "react";
-import { FlatList, View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import {
+    FlatList,
+    View,
+    StyleSheet,
+    TouchableOpacity,
+    ActivityIndicator,
+    Alert,
+} from "react-native";
 import { Card, Text, Chip, Divider, Snackbar } from "react-native-paper";
 import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useRouter, useNavigation } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import apiClient from "../../src/api/client";
-import { DocumentsOverviewResponse, DocumentOverviewItem, CompletionStatus } from "../../src/types";
+import {
+    DocumentsOverviewResponse,
+    DocumentOverviewItem,
+    CompletionStatus,
+} from "../../src/types";
 import { t } from "../../src/i18n";
 import LanguageSwitcher from "../../src/components/LanguageSwitcher";
 import { useBarcodeScan } from "../../src/hooks/useBarcodeScan";
@@ -34,24 +45,45 @@ function formatTime(iso: string): string {
     });
 }
 
-const STATUS_FILTERS: { value: CompletionStatus; label: string; color: string }[] = [
+const STATUS_FILTERS: {
+    value: CompletionStatus;
+    label: string;
+    color: string;
+}[] = [
     { value: "complete", label: "docs.filterComplete", color: "#2e7d32" },
-    { value: "complete_with_changes", label: "docs.filterCompleteWithChanges", color: "#00838f" },
+    {
+        value: "complete_with_changes",
+        label: "docs.filterCompleteWithChanges",
+        color: "#00838f",
+    },
     { value: "missing_product", label: "docs.filterMissing", color: "#f9a825" },
-    { value: "shipped_incomplete", label: "docs.filterIncomplete", color: "#c62828" },
+    {
+        value: "shipped_incomplete",
+        label: "docs.filterIncomplete",
+        color: "#c62828",
+    },
 ];
 
-const STATUS_META: Record<CompletionStatus, { label: string; color: string }> = {
-    complete: { label: "docs.statusComplete", color: "#2e7d32" },
-    complete_with_changes: { label: "docs.statusCompleteWithChanges", color: "#00838f" },
-    missing_product: { label: "docs.statusMissing", color: "#f9a825" },
-    shipped_incomplete: { label: "docs.statusIncomplete", color: "#c62828" },
-};
+const STATUS_META: Record<CompletionStatus, { label: string; color: string }> =
+    {
+        complete: { label: "docs.statusComplete", color: "#2e7d32" },
+        complete_with_changes: {
+            label: "docs.statusCompleteWithChanges",
+            color: "#00838f",
+        },
+        missing_product: { label: "docs.statusMissing", color: "#f9a825" },
+        shipped_incomplete: {
+            label: "docs.statusIncomplete",
+            color: "#c62828",
+        },
+    };
 
 export default function DocumentsScreen() {
     const router = useRouter();
     const navigation = useNavigation();
-    const [statusFilters, setStatusFilters] = useState<Set<CompletionStatus>>(new Set());
+    const [statusFilters, setStatusFilters] = useState<Set<CompletionStatus>>(
+        new Set(),
+    );
     const [revisionedOnly, setRevisionedOnly] = useState(false);
     const [uncheckedOnly, setUncheckedOnly] = useState(false);
     const [qcOnly, setQcOnly] = useState(false);
@@ -70,7 +102,13 @@ export default function DocumentsScreen() {
         isError,
         refetch,
     } = useQuery<DocumentsOverviewResponse>({
-        queryKey: ["documents-overview", statusParam, revisionedOnly, uncheckedOnly, qcOnly],
+        queryKey: [
+            "documents-overview",
+            statusParam,
+            revisionedOnly,
+            uncheckedOnly,
+            qcOnly,
+        ],
         refetchInterval: isFocused ? DOCS_POLL_INTERVAL_MS : false,
         queryFn: async () => {
             const response = await apiClient.get("/files", {
@@ -112,13 +150,30 @@ export default function DocumentsScreen() {
         navigation.setOptions({
             headerRight: () => (
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <TouchableOpacity onPress={order.scanner.open} style={{ marginRight: 16 }}>
-                        <Ionicons name="barcode-outline" size={22} color="#ff5100" />
+                    <TouchableOpacity
+                        onPress={order.scanner.open}
+                        style={{ marginRight: 16 }}
+                    >
+                        <Ionicons
+                            name="barcode-outline"
+                            size={22}
+                            color="#ff5100"
+                        />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={manualRefetch} disabled={manualRefreshing} style={{ marginRight: 16 }}>
-                        {manualRefreshing ?
+                    <TouchableOpacity
+                        onPress={manualRefetch}
+                        disabled={manualRefreshing}
+                        style={{ marginRight: 16 }}
+                    >
+                        {manualRefreshing ? (
                             <ActivityIndicator size="small" color="#ff5100" />
-                        :   <Ionicons name="refresh" size={22} color="#ff5100" />}
+                        ) : (
+                            <Ionicons
+                                name="refresh"
+                                size={22}
+                                color="#ff5100"
+                            />
+                        )}
                     </TouchableOpacity>
                     <LanguageSwitcher />
                 </View>
@@ -146,8 +201,18 @@ export default function DocumentsScreen() {
                         mode={statusFilters.has(f.value) ? "flat" : "outlined"}
                         selected={statusFilters.has(f.value)}
                         onPress={() => toggleStatus(f.value)}
-                        style={[styles.filterChip, statusFilters.has(f.value) && { backgroundColor: f.color }]}
-                        textStyle={statusFilters.has(f.value) ? styles.filterChipTextSelected : styles.filterChipText}>
+                        style={[
+                            styles.filterChip,
+                            statusFilters.has(f.value) && {
+                                backgroundColor: f.color,
+                            },
+                        ]}
+                        textStyle={
+                            statusFilters.has(f.value)
+                                ? styles.filterChipTextSelected
+                                : styles.filterChipText
+                        }
+                    >
                         {t(f.label)}
                     </Chip>
                 ))}
@@ -155,44 +220,71 @@ export default function DocumentsScreen() {
                     mode={revisionedOnly ? "flat" : "outlined"}
                     selected={revisionedOnly}
                     onPress={() => setRevisionedOnly((v) => !v)}
-                    style={[styles.filterChip, revisionedOnly && { backgroundColor: "#ff5100" }]}
-                    textStyle={revisionedOnly ? styles.filterChipTextSelected : styles.filterChipText}>
+                    style={[
+                        styles.filterChip,
+                        revisionedOnly && { backgroundColor: "#ff5100" },
+                    ]}
+                    textStyle={
+                        revisionedOnly
+                            ? styles.filterChipTextSelected
+                            : styles.filterChipText
+                    }
+                >
                     {t("docs.filterRevisioned")}
                 </Chip>
                 <Chip
                     mode={uncheckedOnly ? "flat" : "outlined"}
                     selected={uncheckedOnly}
                     onPress={() => setUncheckedOnly((v) => !v)}
-                    style={[styles.filterChip, uncheckedOnly && { backgroundColor: "#c62828" }]}
-                    textStyle={uncheckedOnly ? styles.filterChipTextSelected : styles.filterChipText}>
+                    style={[
+                        styles.filterChip,
+                        uncheckedOnly && { backgroundColor: "#c62828" },
+                    ]}
+                    textStyle={
+                        uncheckedOnly
+                            ? styles.filterChipTextSelected
+                            : styles.filterChipText
+                    }
+                >
                     {t("docs.filterUnchecked")}
                 </Chip>
                 <Chip
                     mode={qcOnly ? "flat" : "outlined"}
                     selected={qcOnly}
                     onPress={() => setQcOnly((v) => !v)}
-                    style={[styles.filterChip, qcOnly && { backgroundColor: QC_COLOR }]}
-                    textStyle={qcOnly ? styles.filterChipTextSelected : styles.filterChipText}>
+                    style={[
+                        styles.filterChip,
+                        qcOnly && { backgroundColor: QC_COLOR },
+                    ]}
+                    textStyle={
+                        qcOnly
+                            ? styles.filterChipTextSelected
+                            : styles.filterChipText
+                    }
+                >
                     {t("docs.filterQc")}
                 </Chip>
             </View>
             <Divider />
 
-            {isLoading ?
+            {isLoading ? (
                 <View style={styles.center}>
                     <ActivityIndicator size="large" />
                 </View>
-            : isError ?
+            ) : isError ? (
                 <View style={styles.center}>
                     <Text variant="titleMedium">{t("revisions.error")}</Text>
                     <TouchableOpacity
                         style={[styles.pillBtn, styles.pillBtnPrimary]}
                         activeOpacity={0.8}
-                        onPress={() => refetch()}>
-                        <Text style={styles.pillBtnText}>{t("workstations.retry")}</Text>
+                        onPress={() => refetch()}
+                    >
+                        <Text style={styles.pillBtnText}>
+                            {t("workstations.retry")}
+                        </Text>
                     </TouchableOpacity>
                 </View>
-            : items.length > 0 ?
+            ) : items.length > 0 ? (
                 <FlatList
                     data={items}
                     keyExtractor={(item) =>
@@ -203,12 +295,15 @@ export default function DocumentsScreen() {
                     onRefresh={manualRefetch}
                     refreshing={manualRefreshing}
                     contentContainerStyle={styles.list}
-                    renderItem={({ item }) => <DocumentCard item={item} router={router} />}
+                    renderItem={({ item }) => (
+                        <DocumentCard item={item} router={router} />
+                    )}
                 />
-            :   <View style={styles.center}>
+            ) : (
+                <View style={styles.center}>
                     <Text variant="bodyLarge">{t("revisions.empty")}</Text>
                 </View>
-            }
+            )}
 
             <PbomTypePickerModal
                 visible={order.picker.visible}
@@ -226,14 +321,23 @@ export default function DocumentsScreen() {
                 errorMessage={order.scanner.errorMessage}
             />
 
-            <Snackbar visible={order.snackbar.visible} onDismiss={order.snackbar.onDismiss}>
+            <Snackbar
+                visible={order.snackbar.visible}
+                onDismiss={order.snackbar.onDismiss}
+            >
                 {order.snackbar.message}
             </Snackbar>
         </View>
     );
 }
 
-function DocumentCard({ item, router }: { item: DocumentOverviewItem; router: ReturnType<typeof useRouter> }) {
+function DocumentCard({
+    item,
+    router,
+}: {
+    item: DocumentOverviewItem;
+    router: ReturnType<typeof useRouter>;
+}) {
     const [importing, setImporting] = useState(false);
     const statusMeta = item.status ? STATUS_META[item.status] : null;
     const latest = item.revisions[0]; // revisions come back version-desc from the backend
@@ -271,88 +375,142 @@ function DocumentCard({ item, router }: { item: DocumentOverviewItem; router: Re
                 },
             });
         } catch (error: any) {
-            Alert.alert(t("docs.openError"), error?.response?.data?.error || error.message);
+            Alert.alert(
+                t("docs.openError"),
+                error?.response?.data?.error || error.message,
+            );
         } finally {
             setImporting(false);
         }
     };
 
     return (
-        <TouchableOpacity onPress={handlePress} activeOpacity={0.7} disabled={importing}>
+        <TouchableOpacity
+            onPress={handlePress}
+            activeOpacity={0.7}
+            disabled={importing}
+        >
             <Card style={styles.card} mode="outlined">
                 <Card.Title
                     // The identifying info (what this actually is) comes
                     // first and is what the worker navigates by; the PDF's
                     // own filename is secondary — see subtitle below.
                     title={[
-                        item.project_number ? `${t("workstations.label.project")} ${item.project_number}` : null,
-                        item.sales_order ? `${t("workstations.label.salesOrder")} ${item.sales_order}` : null,
-                        item.position ? `${t("workstations.label.position")} ${item.position}` : null,
+                        item.project_number
+                            ? `${t("workstations.label.project")} ${item.project_number}`
+                            : null,
+                        item.sales_order
+                            ? `${t("workstations.label.salesOrder")} ${item.sales_order}`
+                            : null,
+                        item.position
+                            ? `${t("workstations.label.position")} ${item.position}`
+                            : null,
                         item.workstation,
                     ]
                         .filter(Boolean)
                         .join("  ·  ")}
                     titleStyle={styles.cardTitle}
                     titleNumberOfLines={2}
-                    subtitle={
-                        [item.document_name, `${t("docs.completedAt")}: ${formatTime(item.completed_at)}`]
-                            .filter(Boolean)
-                            .join("  ·  ")
+                    subtitle={[
+                        item.document_name,
+                        `${t("docs.completedAt")}: ${formatTime(item.completed_at)}`,
+                    ]
+                        .filter(Boolean)
+                        .join("  ·  ")}
+                    right={() =>
+                        importing ? (
+                            <ActivityIndicator
+                                size="small"
+                                style={{ marginRight: 12 }}
+                            />
+                        ) : (
+                            <View style={styles.chipRow}>
+                                {item.awaiting_fix && (
+                                    <Chip
+                                        mode="flat"
+                                        compact
+                                        style={styles.uncheckedChip}
+                                        textStyle={styles.chipText}
+                                    >
+                                        {t("docs.awaitingFix")}
+                                    </Chip>
+                                )}
+                                {/* QC-required orders always; optional ones once someone signed off */}
+                                {(item.qc_required ||
+                                    item.qc_checked_cycles > 0) && (
+                                    <Chip
+                                        mode="flat"
+                                        compact
+                                        style={
+                                            item.qc_checked
+                                                ? styles.checkedChip
+                                                : styles.qcChip
+                                        }
+                                        textStyle={styles.chipText}
+                                    >
+                                        {item.qc_checked
+                                            ? t("docs.qcDone")
+                                            : t("docs.qcProgress", {
+                                                  checked:
+                                                      item.qc_checked_cycles,
+                                                  total: item.total_cycles,
+                                              })}
+                                    </Chip>
+                                )}
+                                {item.revisioned && (
+                                    <Chip
+                                        mode="flat"
+                                        compact
+                                        style={styles.revisionedChip}
+                                        textStyle={styles.chipText}
+                                    >
+                                        {t("docs.filterRevisioned")}
+                                    </Chip>
+                                )}
+                                <Chip
+                                    mode="flat"
+                                    compact
+                                    style={[
+                                        styles.statusChip,
+                                        item.checked
+                                            ? styles.checkedChip
+                                            : styles.uncheckedChip,
+                                    ]}
+                                    textStyle={styles.chipText}
+                                >
+                                    {item.checked
+                                        ? t("docs.checked")
+                                        : t("docs.checkedProgress", {
+                                              checked: item.checked_cycles,
+                                              total: item.total_cycles,
+                                          })}
+                                </Chip>
+                                {statusMeta && (
+                                    <Chip
+                                        mode="flat"
+                                        compact
+                                        style={[
+                                            styles.statusChip,
+                                            {
+                                                backgroundColor:
+                                                    statusMeta.color,
+                                            },
+                                        ]}
+                                        textStyle={styles.chipText}
+                                    >
+                                        {t(statusMeta.label)}
+                                    </Chip>
+                                )}
+                            </View>
+                        )
                     }
-                    right={() => (importing ? <ActivityIndicator size="small" style={{ marginRight: 12 }} /> : (
-                        <View style={styles.chipRow}>
-                            {item.awaiting_fix && (
-                                <Chip mode="flat" compact style={styles.uncheckedChip} textStyle={styles.chipText}>
-                                    {t("docs.awaitingFix")}
-                                </Chip>
-                            )}
-                            {/* QC-required orders always; optional ones once someone signed off */}
-                            {(item.qc_required || item.qc_checked_cycles > 0) && (
-                                <Chip
-                                    mode="flat"
-                                    compact
-                                    style={item.qc_checked ? styles.checkedChip : styles.qcChip}
-                                    textStyle={styles.chipText}>
-                                    {item.qc_checked ?
-                                        t("docs.qcDone")
-                                    :   t("docs.qcProgress", {
-                                            checked: item.qc_checked_cycles,
-                                            total: item.total_cycles,
-                                        })}
-                                </Chip>
-                            )}
-                            {item.revisioned && (
-                                <Chip mode="flat" compact style={styles.revisionedChip} textStyle={styles.chipText}>
-                                    {t("docs.filterRevisioned")}
-                                </Chip>
-                            )}
-                            <Chip
-                                mode="flat"
-                                compact
-                                style={[styles.statusChip, item.checked ? styles.checkedChip : styles.uncheckedChip]}
-                                textStyle={styles.chipText}>
-                                {item.checked ?
-                                    t("docs.checked")
-                                :   t("docs.checkedProgress", {
-                                        checked: item.checked_cycles,
-                                        total: item.total_cycles,
-                                    })}
-                            </Chip>
-                            {statusMeta && (
-                                <Chip
-                                    mode="flat"
-                                    compact
-                                    style={[styles.statusChip, { backgroundColor: statusMeta.color }]}
-                                    textStyle={styles.chipText}>
-                                    {t(statusMeta.label)}
-                                </Chip>
-                            )}
-                        </View>
-                    ))}
                 />
                 {!item.checked && item.unchecked_cycles.length > 0 && (
                     <Card.Content style={styles.uncheckedCyclesRow}>
-                        <Text variant="bodySmall" style={styles.uncheckedCyclesText}>
+                        <Text
+                            variant="bodySmall"
+                            style={styles.uncheckedCyclesText}
+                        >
                             {t("docs.uncheckedCycles", {
                                 cycles: item.unchecked_cycles.join(", "),
                             })}
@@ -364,10 +522,19 @@ function DocumentCard({ item, router }: { item: DocumentOverviewItem; router: Re
                         <Divider style={{ marginBottom: 8 }} />
                         {item.revisions.map((rev) => (
                             <View key={rev.id} style={styles.revisionRow}>
-                                <Text variant="bodySmall" style={styles.revisionFilename} numberOfLines={1}>
-                                    {rev.is_edited ? `v${rev.version} — ${rev.filename}` : t("docs.originalImport")}
+                                <Text
+                                    variant="bodySmall"
+                                    style={styles.revisionFilename}
+                                    numberOfLines={1}
+                                >
+                                    {rev.is_edited
+                                        ? `v${rev.version} — ${rev.filename}`
+                                        : t("docs.originalImport")}
                                 </Text>
-                                <Text variant="bodySmall" style={styles.revisionTime}>
+                                <Text
+                                    variant="bodySmall"
+                                    style={styles.revisionTime}
+                                >
                                     {formatTime(rev.created_at)}
                                 </Text>
                             </View>

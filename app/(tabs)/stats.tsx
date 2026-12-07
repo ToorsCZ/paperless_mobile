@@ -1,5 +1,12 @@
 import React, { useCallback, useState } from "react";
-import { FlatList, View, StyleSheet, ActivityIndicator, RefreshControl, TouchableOpacity } from "react-native";
+import {
+    FlatList,
+    View,
+    StyleSheet,
+    ActivityIndicator,
+    RefreshControl,
+    TouchableOpacity,
+} from "react-native";
 import { Card, Text, IconButton, SegmentedButtons } from "react-native-paper";
 import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -55,9 +62,16 @@ export default function StatsScreen() {
     // the address bar and browser history.
     const [pinModalVisible, setPinModalVisible] = useState(false);
 
-    const { data, isLoading, isError, refetch, isRefetching } = useQuery<ProductStat[]>({
+    const { data, isLoading, isError, refetch, isRefetching } = useQuery<
+        ProductStat[]
+    >({
         queryKey: ["stats", from, to, stage],
-        queryFn: async () => (await apiClient.get("/workstations/stats", { params: { from, to, stage } })).data,
+        queryFn: async () =>
+            (
+                await apiClient.get("/workstations/stats", {
+                    params: { from, to, stage },
+                })
+            ).data,
     });
 
     // Refetch every time this tab comes into view — the count changes
@@ -73,12 +87,18 @@ export default function StatsScreen() {
 
     const dayNav = (
         <View style={styles.dayNav}>
-            <IconButton icon="chevron-left" onPress={() => setDayOffset((d) => d - 1)} />
+            <IconButton
+                icon="chevron-left"
+                onPress={() => setDayOffset((d) => d - 1)}
+            />
             {/* Plain Text's onLongPress isn't wired up on the web build
                 (react-native-web only implements the long-press timer for
                 Touchable/Pressable, not bare Text) — TouchableOpacity works
                 on every platform. */}
-            <TouchableOpacity onLongPress={() => setPinModalVisible(true)} delayLongPress={500}>
+            <TouchableOpacity
+                onLongPress={() => setPinModalVisible(true)}
+                delayLongPress={500}
+            >
                 <Text variant="titleMedium">{formatDay(day)}</Text>
             </TouchableOpacity>
             <IconButton
@@ -124,7 +144,12 @@ export default function StatsScreen() {
                 data={data}
                 keyExtractor={(item) => item.productDesc}
                 contentContainerStyle={styles.list}
-                refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={isRefetching}
+                        onRefresh={refetch}
+                    />
+                }
                 ListHeaderComponent={
                     <>
                         {dayNav}
@@ -133,8 +158,14 @@ export default function StatsScreen() {
                             onValueChange={(v) => setStage(v as Stage)}
                             style={styles.stageToggle}
                             buttons={[
-                                { value: "completed", label: t("stats.stageCompleted") },
-                                { value: "checked", label: t("stats.stageChecked") },
+                                {
+                                    value: "completed",
+                                    label: t("stats.stageCompleted"),
+                                },
+                                {
+                                    value: "checked",
+                                    label: t("stats.stageChecked"),
+                                },
                             ]}
                         />
                         <Text variant="titleMedium" style={styles.total}>
@@ -165,13 +196,26 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
-    center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+    center: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 24,
+    },
     list: { padding: 12, flexGrow: 1 },
-    dayNav: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
+    dayNav: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+    },
     stageToggle: { marginBottom: 12 },
     total: { marginBottom: 12, marginLeft: 4, textAlign: "center" },
     card: { marginBottom: 8 },
-    row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+    row: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
     desc: { flex: 1, marginRight: 12 },
     count: { color: "#ff5100", fontWeight: "bold" },
 });

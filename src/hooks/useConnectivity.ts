@@ -8,7 +8,10 @@ import { subscribe, getSnapshot, retryNow } from "../services/connectivity";
  * retry() function to trigger one manually (e.g. from a "Retry" button).
  */
 export function useConnectivity() {
-    const { isReachable, retrying } = useSyncExternalStore(subscribe, getSnapshot);
+    const { isReachable, retrying } = useSyncExternalStore(
+        subscribe,
+        getSnapshot,
+    );
     const retry = useCallback(() => {
         void retryNow();
     }, []);

@@ -32,7 +32,8 @@ export default function LanguageSwitcher() {
             onPress={() => setLanguage(next)}
             style={styles.button}
             accessibilityLabel={t("language.label")}
-            accessibilityRole="button">
+            accessibilityRole="button"
+        >
             <Ionicons name="language-outline" size={16} color="#ff5100" />
             <Text style={styles.label}>{LABELS[next]}</Text>
         </TouchableOpacity>

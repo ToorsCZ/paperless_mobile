@@ -11,5 +11,8 @@ import { subscribeLanguage, getLanguage, setLanguage, Language } from "../i18n";
  */
 export function useLanguage() {
     const language = useSyncExternalStore(subscribeLanguage, getLanguage);
-    return { language, setLanguage: (lang: Language) => void setLanguage(lang) };
+    return {
+        language,
+        setLanguage: (lang: Language) => void setLanguage(lang),
+    };
 }

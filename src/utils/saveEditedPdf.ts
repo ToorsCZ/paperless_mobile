@@ -38,8 +38,11 @@ export async function saveEditedPdfWithRetry(
             );
             return;
         } catch (err: any) {
-            if (!isRetryableSaveError(err) || attempt === SAVE_MAX_ATTEMPTS) throw err;
-            await new Promise((resolve) => setTimeout(resolve, delaysMs[attempt - 1]));
+            if (!isRetryableSaveError(err) || attempt === SAVE_MAX_ATTEMPTS)
+                throw err;
+            await new Promise((resolve) =>
+                setTimeout(resolve, delaysMs[attempt - 1]),
+            );
         }
     }
 }

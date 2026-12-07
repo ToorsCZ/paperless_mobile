@@ -16,7 +16,13 @@ function javaPropertiesUnescape(s) {
     for (let i = 0; i < s.length; i++) {
         if (s[i] === "\\" && i + 1 < s.length) {
             const next = s[i + 1];
-            const recognized = { "\\": "\\", t: "\t", n: "\n", r: "\r", f: "\f" };
+            const recognized = {
+                "\\": "\\",
+                t: "\t",
+                n: "\n",
+                r: "\r",
+                f: "\f",
+            };
             out += recognized[next] !== undefined ? recognized[next] : next;
             i++;
         } else {
@@ -38,21 +44,29 @@ describe("escapePropertiesValue", () => {
         // was shipped and caused a real failed build (Gradle's
         // "Keystore file ... not found" with a corrupted path).
         const original = "D:\\secure\\paperless-release.keystore";
-        expect(javaPropertiesUnescape(original)).toBe("D:securepaperless-release.keystore");
+        expect(javaPropertiesUnescape(original)).toBe(
+            "D:securepaperless-release.keystore",
+        );
     });
 
     it("leaves a value with no backslashes unchanged", () => {
         expect(escapePropertiesValue("mykey")).toBe("mykey");
-        expect(escapePropertiesValue("simplePassword123")).toBe("simplePassword123");
+        expect(escapePropertiesValue("simplePassword123")).toBe(
+            "simplePassword123",
+        );
     });
 
     it("escapes multiple backslashes in one value", () => {
         const original = "C:\\Users\\me\\keys\\release.keystore";
-        expect(javaPropertiesUnescape(escapePropertiesValue(original))).toBe(original);
+        expect(javaPropertiesUnescape(escapePropertiesValue(original))).toBe(
+            original,
+        );
     });
 
     it("escapes newlines defensively, even though unlikely in real values", () => {
         const original = "line1\nline2";
-        expect(javaPropertiesUnescape(escapePropertiesValue(original))).toBe(original);
+        expect(javaPropertiesUnescape(escapePropertiesValue(original))).toBe(
+            original,
+        );
     });
 });

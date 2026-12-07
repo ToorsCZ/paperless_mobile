@@ -29,7 +29,10 @@
  * release-signed build.gradle.
  */
 
-const { withGradleProperties, withAppBuildGradle } = require("expo/config-plugins");
+const {
+    withGradleProperties,
+    withAppBuildGradle,
+} = require("expo/config-plugins");
 
 const REQUIRED_ENV_VARS = [
     "RELEASE_KEYSTORE_PATH",
@@ -81,7 +84,11 @@ function withReleaseGradleProperties(config, env) {
                 key: "MYAPP_RELEASE_STORE_PASSWORD",
                 value: escapePropertiesValue(env.RELEASE_KEYSTORE_PASSWORD),
             },
-            { type: "property", key: "MYAPP_RELEASE_KEY_ALIAS", value: escapePropertiesValue(env.RELEASE_KEY_ALIAS) },
+            {
+                type: "property",
+                key: "MYAPP_RELEASE_KEY_ALIAS",
+                value: escapePropertiesValue(env.RELEASE_KEY_ALIAS),
+            },
             {
                 type: "property",
                 key: "MYAPP_RELEASE_KEY_PASSWORD",
@@ -89,7 +96,11 @@ function withReleaseGradleProperties(config, env) {
             },
         ];
         config.modResults = config.modResults.filter(
-            (item) => !(item.type === "property" && props.some((p) => p.key === item.key)),
+            (item) =>
+                !(
+                    item.type === "property" &&
+                    props.some((p) => p.key === item.key)
+                ),
         );
         config.modResults.push(...props);
         return config;
@@ -113,19 +124,23 @@ function withReleaseSigningGradle(config) {
             return config;
         }
 
-        const debugSigningConfigBlock = /(signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\n\s*\}\n)(\s*\})/;
-        contents = contents.replace(debugSigningConfigBlock, (match, debugBlock, closingBrace) => {
-            const releaseBlock =
-                `        release {\n` +
-                `            if (project.hasProperty('MYAPP_RELEASE_STORE_FILE')) {\n` +
-                `                storeFile file(MYAPP_RELEASE_STORE_FILE)\n` +
-                `                storePassword MYAPP_RELEASE_STORE_PASSWORD\n` +
-                `                keyAlias MYAPP_RELEASE_KEY_ALIAS\n` +
-                `                keyPassword MYAPP_RELEASE_KEY_PASSWORD\n` +
-                `            }\n` +
-                `        }\n`;
-            return debugBlock + releaseBlock + closingBrace;
-        });
+        const debugSigningConfigBlock =
+            /(signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\n\s*\}\n)(\s*\})/;
+        contents = contents.replace(
+            debugSigningConfigBlock,
+            (match, debugBlock, closingBrace) => {
+                const releaseBlock =
+                    `        release {\n` +
+                    `            if (project.hasProperty('MYAPP_RELEASE_STORE_FILE')) {\n` +
+                    `                storeFile file(MYAPP_RELEASE_STORE_FILE)\n` +
+                    `                storePassword MYAPP_RELEASE_STORE_PASSWORD\n` +
+                    `                keyAlias MYAPP_RELEASE_KEY_ALIAS\n` +
+                    `                keyPassword MYAPP_RELEASE_KEY_PASSWORD\n` +
+                    `            }\n` +
+                    `        }\n`;
+                return debugBlock + releaseBlock + closingBrace;
+            },
+        );
 
         contents = contents.replace(
             /(release\s*\{\s*\n(?:\s*\/\/[^\n]*\n)*\s*signingConfig\s+)signingConfigs\.debug/,
